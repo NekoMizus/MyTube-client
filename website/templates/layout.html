@@ -16,7 +16,10 @@
   {% block styles %}{% endblock %}
 </head>
 <body{% if body_class %} class="{{ body_class }}"{% endif %}
-      {% if g.user %}data-user="{{ g.user.id }}"{% endif %} data-csrf="{{ csrf_token() }}">
+      {% if g.user %}data-user="{{ g.user.id }}"{% endif %}
+      {% if g.user and g.user.sync_generation %}data-sync="{{ g.user.sync_generation }}"{% endif %}
+      {% if g.user and g.user.sync_generation and "comments" in g.permissions %}data-sync-comments{% endif %}
+      data-csrf="{{ csrf_token() }}">
 {% if g.user %}
 <header>
   <div class="header-group">

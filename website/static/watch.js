@@ -3,7 +3,7 @@ import { addScore } from './score.js';
 import { addAvailability } from './availability.js';
 import { attachVideoLink } from './score-navigation.js';
 import { setupScoreDetails } from './score-details.js';
-import { $, data, feedSettings, info, el, icon, button, clock, compact, ago, menuItem, menu, modal, storage, shortcuts } from './ui.js';
+import { $, data, feedSettings, info, el, icon, button, clock, compact, ago, menuItem, menu, modal, storage, storagePrefix, shortcuts } from './ui.js';
 import { seek, updateScrollingComments, openPanel, goTo, setNext, setPlaybackMode, updateChapters, segment } from './player.js';
 import { setupClipEditor } from './clips.js';
 import { updatePoster } from './settings.js';
@@ -38,6 +38,11 @@ function updateSave() {
 }
 $('#save').onclick = () => save(info);
 updateSave();
+window.addEventListener('storage', event => {
+  if (event.key !== storagePrefix + 'saved') return;
+  saved.splice(0, saved.length, ...storage.get('saved', []));
+  updateSave();
+});
 
 setupClipEditor(video, segment);
 $('#share').onclick = () => data.clip ? share(data.clip) : share(info, info.local ? video : null);

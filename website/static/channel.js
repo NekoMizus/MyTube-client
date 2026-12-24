@@ -16,8 +16,11 @@ export async function unsubscribe(item) {
   // Leave the local subscription intact if the account's bell couldn't be turned off.
   if (hasBell(item.channel_id)) await setBell(item.channel_id, false);
   const subscriptions = storage.get('subscriptions', []);
-  const remaining = subscriptions.filter(id => id !== channelKey(item) && id !== (item.uploader_id || item.channel));
-  if (remaining.length !== subscriptions.length && !storage.set('subscriptions', remaining)) throw new Error();
+  const ids = new Set([channelKey(item), item.uploader_id || item.channel]);
+  const remaining = subscriptions.filter(id => !ids.has(id));
+  const changes = subscriptions.filter(id => ids.has(id))
+    .map(channel => ({kind:'subscription', channel, remove:true}));
+  if (changes.length && !storage.set('subscriptions', remaining, changes)) throw new Error();
 }
 
 let creator;
@@ -72,7 +75,7 @@ export function setupSubscription(item) {
     await setBell(id, enabled);
     // A bell from another browser also counts as a subscription while active.
     const subscriptions = storage.get('subscriptions', []);
-    if (!subscriptions.includes(id)) storage.set('subscriptions', [...subscriptions, id]);
+    if (!subscriptions.includes(id)) storage.set('subscriptions', [...subscriptions, id], [{kind:'subscription', channel:id}]);
     if (!enabled) toast('Upload notifications off');
     else if ($('#create')) toast('Upload notifications on. MyTube checks daily.');
     else toast('Notifications on for uploads added to the library.');
@@ -80,7 +83,8 @@ export function setupSubscription(item) {
   sub.onclick = () => {
     const subscriptions = storage.get('subscriptions', []);
     if (isSubscribed(subscriptions, item)) return change(() => unsubscribe(item));
-    storage.set('subscriptions', [...subscriptions, channelKey(item)]);
+    const channel = channelKey(item);
+    storage.set('subscriptions', [...subscriptions, channel], [{kind:'subscription', channel}]);
     refreshSubscription();
   };
   refreshSubscription();

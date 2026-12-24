@@ -15,6 +15,7 @@ let chapters = [];
 const preview = $('#preview');
 const ending = $('#ending');
 const positionKey = 'position:' + info.id;
+let lastPosition = storage.get(positionKey, 0);
 const duration = () => Number.isFinite(video.duration) ? video.duration : info.duration || 0;
 // WebM seeks can land a millisecond before the requested timestamp.
 const chapterAt = time => chapters.findLastIndex(c => c.start_time <= time + .002);
@@ -72,7 +73,11 @@ export const updateScrollingComments = scrollToggle &&
 
 function savePosition() {
   if (!video.readyState || data.clip) return;
-  storage.set(positionKey, video.ended || video.currentTime > duration() - 2 ? 0 : video.currentTime);
+  const seconds = video.ended || video.currentTime > duration() - 2 ? 0 : video.currentTime;
+  // Closing this paused player must not undo newer progress from another device.
+  if (Number.isFinite(seconds) && seconds >= 0 && seconds !== lastPosition) {
+    if (storage.set(positionKey, seconds, [{kind:'progress', video_id:info.id, seconds}])) lastPosition = seconds;
+  }
 }
 
 export function seek(time) {

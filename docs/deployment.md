@@ -35,7 +35,8 @@ Keep it separate from the API signing key. Changing it signs out browsers.
 When moving from the combined repository, stop the old website and copy
 its private key to the same relative path in this checkout before starting.
 Keep its permissions private. If you already supplied a secret, keep using it.
-Retain the website origin to preserve browser history, likes and playback positions.
+Retain the website origin to preserve local data and this browser’s
+[sync choice](browsing.md#sync-across-devices). Sync requires MyTube API 1.3 or later.
 
 For hosting, use the WSGI factory `website.app:create_app()` with concurrent
 requests for streams and controls. Use HTTPS and set `MYTUBE_SECURE_COOKIES=1`.

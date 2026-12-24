@@ -21,6 +21,44 @@
   </label>
 </section>
 {% endif %}
+{% if g.user.sync_generation is defined and ("watch" in g.permissions or g.user.sync_generation) %}
+<section id="sync" hidden>
+  <div class="row title-row">
+    <h2>Sync across devices</h2>
+    <span class="status" id="sync-state"></span>
+  </div>
+  {% if "watch" in g.permissions %}
+  <p>Keep watch and search history, pause settings, playback positions, ratings, Watch later
+    and subscriptions in your account on this MyTube server.{% if "comments" in g.permissions %}
+    Private comments and replies sync too.{% endif %}</p>
+  <p>Your original browser data stays separate. Turn on sync in each browser you want to connect.</p>
+  <label class="row" id="sync-import">
+    <span><strong>Copy existing activity from this browser</strong>
+      <small>Add missing items and keep the account’s version of existing ones.</small></span>
+    <input type="checkbox" id="sync-copy" {% if "comments" in g.permissions %}data-comments{% endif %}>
+  </label>
+  {% else %}
+  <p>Sync is paused while library access is disabled. You can still erase your synced data.</p>
+  {% endif %}
+  <div class="buttons">
+    {% if "watch" in g.permissions %}
+    <button class="pill primary" id="sync-connect">Turn on sync</button>
+    {% endif %}
+    <button class="pill" id="sync-disconnect" hidden>Disconnect this browser</button>
+    <button class="pill danger" id="sync-erase" hidden>Erase synced data</button>
+  </div>
+  <div id="sync-confirm" hidden>
+    <p>Erase the server copy and turn off sync on all devices? You can’t undo this.
+      Your original browser data, channel alerts and downloads will stay saved.</p>
+    <div class="buttons">
+      <button class="pill" id="sync-cancel">Cancel</button>
+      <button class="pill danger" id="sync-delete">Erase and turn off sync</button>
+    </div>
+  </div>
+  <p id="sync-status" role="status"></p>
+</section>
+<script type="module" src="/static/sync-settings.js"></script>
+{% endif %}
 <section>
   <h2>Your permissions</h2>
   {% for key, (name, detail) in permissions.items() %}

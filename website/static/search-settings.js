@@ -1,4 +1,4 @@
-import { $, button, el, icon, modal, searchHistory, storagePrefix } from './ui.js';
+import { $, button, el, icon, modal, searchHistory, storagePrefix, syncing } from './ui.js';
 
 const pause = $('#pause-search-history');
 const clear = $('#clear-search-history');
@@ -8,8 +8,9 @@ function renderPause() {
   const paused = searchHistory.paused;
   pause.replaceChildren(icon(paused ? 'play' : 'pause'), paused ? 'Resume history' : 'Pause history');
   $('#search-history-status').textContent = paused
-    ? 'Search history is paused. New searches won’t be saved in this browser.'
-    : 'This browser saves your last 100 distinct searches for this account.';
+    ? 'Search history is paused. New searches won’t be saved.'
+    : syncing ? 'Your account saves your last 100 distinct searches across connected devices.'
+      : 'This browser saves your last 100 distinct searches for this account.';
 }
 
 function renderList() {
@@ -46,7 +47,8 @@ clear.onclick = () => {
     pause.focus();
   }, 'pill white');
   modal('Clear search history?',
-    el('p', '', 'This removes all saved searches for this account in this browser. You can’t undo this.'),
+    el('p', '', syncing ? 'This removes saved searches on all connected devices. You can’t undo this.' :
+      'This removes all saved searches for this account in this browser. You can’t undo this.'),
     el('div', 'buttons', cancel, confirm));
   cancel.focus();
 };

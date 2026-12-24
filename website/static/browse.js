@@ -1,15 +1,19 @@
 import { api } from './client.js';
+import { savedChange } from './sync-data.js';
 import { $, data, info, feedSettings, el, icon, button, menu, menuItem, modal, copy, toast,
   storage, storagePrefix, searchHistory, search, clock } from './ui.js';
 import { addChannel, refreshSubscription } from './channel.js';
 import { setupNotifications } from './notifications.js';
 
+let refreshRating;
+window.addEventListener('storage', event => refreshRating?.(event.key));
 export function setupRating(info) {
   let rating = storage.get('rating:' + info.id,0);
   function rate(type) {
     if (type) {
-      rating = type === rating ? 0 : type;
-      storage.set('rating:' + info.id, rating);
+      const value = type === rating ? 0 : type;
+      if (!storage.set('rating:' + info.id, value, [{kind:'rating', video_id:info.id, value}])) return;
+      rating = value;
     }
     $('#like').ariaPressed = String(rating === 1);
     $('#dislike').ariaPressed = String(rating === -1);
@@ -19,21 +23,26 @@ export function setupRating(info) {
   }
   $('#like').onclick = () => rate(1);
   $('#dislike').onclick = () => rate(-1);
+  refreshRating = key => {
+    if (key !== storagePrefix + 'rating:' + info.id) return;
+    rating = storage.get('rating:' + info.id, 0);
+    rate();
+  };
   rate();
 }
 
 export function toggleSaved(saved, item) {
   const index = saved.indexOf(item.id);
+  const next = index < 0 ? [...saved, item.id] : saved.filter(id => id !== item.id);
+  const change = index < 0 ? savedChange(item.id, item.local ? null : item) :
+    {kind:'saved', video_id:item.id, remove:true};
+  if (!storage.set('saved', next, [change])) return;
   if (index >= 0) saved.splice(index, 1);
   else saved.push(item.id);
-  storage.set('saved', saved);
   // YouNiverse samples and related lists change. Keep only the public card
   // fields needed when this remote video is missing from a later page.
   const cards = storage.get('saved-cards', []).filter(card => card?.id !== item.id);
-  if (index < 0 && !item.local) {
-    const { id, title, channel, channel_id, uploader_id, unknown_channel, duration, view_count, timestamp, is_short } = item;
-    cards.push({ id, title, channel, channel_id, uploader_id, unknown_channel, duration, view_count, timestamp, is_short });
-  }
+  if (change.preview) cards.push({id:item.id, ...change.preview});
   storage.set('saved-cards', cards);
   toast(index < 0 ? 'Saved to Watch later' : 'Removed from Watch later');
 }

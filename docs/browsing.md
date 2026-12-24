@@ -46,16 +46,40 @@ file from your device in **Create** opens a temporary preview.
   undo all dismissals.
 - **History** lists recent plays. **Pause history** stops adding or reordering
   videos across tabs until you choose **Resume history**. **Clear history**
-  removes the entire list for this account in this browser after confirmation.
+  removes the entire list after confirmation. With [sync](#sync-across-devices)
+  enabled, these changes apply to all connected devices.
   Both controls leave downloads, playback positions and
   [optional telemetry](recommendations.md#optional-telemetry) alone.
 
-History, progress, ratings, subscriptions without alerts, saved videos
-and new comments stay in this browser, separated by MyTube account. The
-browser keeps a short preview for each saved remote video so **Watch later**
+MyTube keeps a short preview for each saved remote video so **Watch later**
 still works when Home shows a different sample. Removing it clears the preview.
 The admin keeps the browser’s existing library preferences and history. Shared
 links point to your local server and require sign-in.
+
+## Sync across devices
+
+By default, each browser keeps separate data for each MyTube account.
+Open **Settings → Account → Sync across devices** and select **Turn on
+sync** in each browser you want to connect. Your MyTube server stores
+watch and search history, their pause settings, playback positions, likes
+and dislikes, Watch later, subscriptions and private comments and replies.
+Private comments require **View comments** and are visible only to your
+account in MyTube. The server operator can read the database and backups.
+
+- Check **Copy existing activity from this browser** before connecting to
+  add missing items. When the same item exists in both places, the account
+  copy wins. Leave the box clear to start with the account copy alone.
+- After connecting, the latest change to each item wins. The browser
+  checks for updates as pages open, when you return and every 30 seconds
+  while visible. A pending edit stays in this browser until it reaches the
+  server. Wait for it to finish before clearing site data.
+- **Disconnect this browser** switches back to its original local data.
+  **Erase synced data** deletes the server copy and disconnects all devices
+  as they reconnect. Both actions preserve downloads and original local data.
+
+Player settings, bookmarks, comment votes and replay counts stay local.
+[Upload notifications](#upload-notifications) and
+[optional telemetry](recommendations.md#optional-telemetry) have their own controls.
 
 ## Duplicate videos
 
@@ -102,7 +126,7 @@ for your account.
 ### Search history
 
 Focus the search box to repeat a recent search. MyTube saves the last 100
-distinct searches you submit for this account in this browser. Repeating a
+distinct searches you submit locally or across [connected devices](#sync-across-devices). Repeating a
 search moves it to the top. Typing or opening a results link adds nothing.
 
 Open **Settings → Search → Search history** or choose **Manage search history**
@@ -126,7 +150,7 @@ official channel URLs such as `https://ch.nicovideo.jp/ch2646036/video`.
 Open a channel from the sidebar or select its name on Home or Watch.
 On YouTube channels, switch between **Videos** and **[Shorts](#shorts)**.
 Sort either list by **Latest**, **Popular** or **Oldest**. **Subscribe**
-adds the channel to this browser’s Subscriptions feed.
+adds the channel to your Subscriptions feed.
 
 On **Subscriptions**, select the channel pictures or **Manage** at the top
 to see all your channels, including those without videos. Select a name to
@@ -295,8 +319,8 @@ the midpoint of a section. Skipping over it or previewing a thumbnail adds
 nothing. Longer videos use wider sections.
 
 Counts stay in this browser for your account. **Pause history** stops new
-counts. Removing a video from History clears its counts, and **Clear history**
-clears them for all videos.
+counts. Removing a video from History clears its counts in this browser,
+and **Clear history** clears local counts for all videos.
 
 Press **D** or use the **Scrolling comments** speech bubble to send comments
 across the video from right to left. This starts off. Your browser remembers

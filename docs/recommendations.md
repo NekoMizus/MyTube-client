@@ -159,9 +159,9 @@ half at 100 views and none at 10,000 views or more. Videos with an
 unknown view count earn no points from either rule.
 
 By default Home uses the 20 most recent plays and counts each liked
-video twice. Both settings can be set to zero. History, likes,
-subscriptions without [upload notifications](browsing.md#upload-notifications)
-and playback positions stay in this browser. The ranking
+video twice. Both settings can be set to zero. The browser reads history,
+likes, subscriptions and playback positions from local data or the
+[synced account](browsing.md#sync-across-devices). The ranking
 uses the videos available in the feed as references and skips matching
 a video to itself.
 
@@ -198,7 +198,7 @@ Each person then opts in under **Recommendations → Telemetry**.
 This instance stores up to 300 recent samples per account per rule.
 Each associates a play or comment ID with a video ID and a number.
 Playlist frequency also records the playlist ID. Clearing samples leaves
-your browser’s history, comments, ratings and playback positions intact.
+your history, comments, ratings and playback positions intact.
 
 Completion compares the fraction actually played with your average.
 Fatigue and emerging interests compare recent engagement with earlier
@@ -208,7 +208,8 @@ counts results watched for 30 seconds or half the video, whichever comes
 first. It matches subjects and title words without storing search terms.
 
 Comment sentiment uses a small word and emoji list with simple negation.
-It can miss sarcasm and unfamiliar languages. Only the score of a new or
-edited local comment is sent. Audience alignment compares how much you
+It can miss sarcasm and unfamiliar languages. Telemetry sends only the score of
+a new or edited comment. If you separately enable sync, it stores the private
+comment text in your account. Audience alignment compares how much you
 watch with reactions among the first 50 downloaded comments. Both rules
 require permission to view comments.

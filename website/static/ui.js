@@ -1,5 +1,7 @@
 import { createSearchHistory, createWatchHistory } from './history.js';
 import { accountPrefix, removeReplays } from './storage.js';
+import { syncKey } from './sync-data.js';
+import * as sync from './sync.js';
 
 export const $ = selector => document.querySelector(selector);
 export const data = JSON.parse($('#watch-data, #home-data, #playlist-data')?.textContent || '{}');
@@ -19,10 +21,12 @@ for (const profile of data.channels || []) {
 }
 export const mergedChannel = item => channelRedirects.get(item.channel_id || item.uploader_id) || item;
 
+await sync.start();
+export const syncing = sync.connected();
 export const storage = {
   get(key, fallback) {
     try {
-      const value = JSON.parse(localStorage.getItem(storagePrefix + key));
+      const value = syncing && syncKey(key) ? sync.read(key) : JSON.parse(localStorage.getItem(storagePrefix + key));
       if (Array.isArray(fallback) && !Array.isArray(value)) return fallback;
       if (channelRedirects.size && key === 'subscriptions' && Array.isArray(value)) {
         return [...new Set(value.map(id => channelRedirects.get(id)?.channel_id || id))];
@@ -33,8 +37,13 @@ export const storage = {
       return value ?? fallback;
     } catch { return fallback; }
   },
-  set(key, value) {
+  set(key, value, changes) {
     try {
+      if (syncing && syncKey(key)) {
+        if (sync.write(key, value, changes)) return true;
+        toast('Sync is unavailable. Reload to check your account.');
+        return false;
+      }
       localStorage.setItem(storagePrefix + key, JSON.stringify(value));
       return true;
     } catch {

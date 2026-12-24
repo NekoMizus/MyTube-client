@@ -1,4 +1,5 @@
-import { $, feedSettings, el, button, icon, menu, menuItem, copy, storage, ago } from './ui.js';
+import { $, feedSettings, el, button, icon, menu, menuItem, copy, storage, storagePrefix, ago } from './ui.js';
+import { commentChange } from './sync-data.js';
 import { sampleId } from './telemetry.js';
 import { proseTokens } from './timed-comments.js';
 
@@ -61,13 +62,15 @@ function editor(container, parent, done, existing) {
   const submit = button(existing ? 'Save' : root ? 'Comment' : 'Reply', () => {
     const text = field.value.trim();
     if (!text) return;
-    if (existing) existing.text = text;
-    else posts.unshift({
+    const post = existing ? {...existing, text} : {
       id:sampleId(), author:'@You', parent:parent || 'root', timestamp:Date.now()/1000,
       text, local:true, avatar:'/static/avatar.svg'
-    });
-    storage.set(postKey, posts);
-    commentChanged(existing?.id || posts[0].id, text);
+    };
+    const current = storage.get(postKey, []);
+    const next = existing ? current.map(row => row.id === existing.id ? post : row) : [post, ...current];
+    if (!storage.set(postKey, next, [commentChange(info.id, post)])) return;
+    posts = next;
+    commentChanged(post.id, text);
     reset();
     done();
   },'pill blue');
@@ -150,14 +153,15 @@ function comment(row, replies, parentId) {
     const items = [menuItem('share','Copy comment link',() => copy(location.origin + info.url + '#comment-' + row.id))];
     if (row.local) {
       items.push(menuItem('','Edit',() => compose(row)),menuItem('close','Delete',() => {
-        const keep = posts.filter(post => post.id !== row.id && post.parent !== row.id);
-        for (const post of posts) {
+        const current = storage.get(postKey, []);
+        const keep = current.filter(post => post.id !== row.id && post.parent !== row.id);
+        if (!storage.set(postKey, keep, [{kind:'comment', video_id:info.id, id:row.id, remove:true}])) return;
+        for (const post of current) {
           if (post.id === row.id || post.parent === row.id) {
             commentChanged(post.id);
           }
         }
-        posts.splice(0,posts.length,...keep);
-        storage.set(postKey, posts);
+        posts = keep;
         renderComments(parentId);
       }));
     }
@@ -201,6 +205,12 @@ $('#sort')?.addEventListener('click', () => {
   menu($('#sort'),menuItem(!newest ? 'check' : '', 'Top comments', () => choose(false)),
        menuItem(newest ? 'check' : '', 'Newest first', () => choose(true)));
 });
+window.addEventListener('storage', event => {
+  if (!postKey || event.key !== storagePrefix + postKey || $('#threads .editor')) return;
+  posts = storage.get(postKey, []);
+  renderComments();
+});
+
 export function setupComments(page, onSeek, changed) {
   seek = onSeek;
   if (!$('#comments')) return;

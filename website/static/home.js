@@ -2,7 +2,7 @@ import { setupRanking } from './preferences.js';
 import { hasHidden, homeSuggestions, restore } from './discovery.js';
 import { videoCard } from './cards.js';
 import { $, data, el, icon, button, feedSettings, menuItem, menu, modal, storage, storagePrefix,
-  shortcuts, toast, watchHistory } from './ui.js';
+  shortcuts, syncing, toast, watchHistory } from './ui.js';
 import { setupTopicScroll, savedItems } from './browse.js';
 import { addChannel, channelStats, discoverChannel, isSubscribed, showProfile, unsubscribe } from './channel.js';
 import { channelUrl } from './directory.js';
@@ -110,7 +110,8 @@ function renderHistoryPause() {
   const paused = watchHistory.paused;
   $('#pause-history').replaceChildren(icon(paused ? 'play' : 'pause'), paused ? 'Resume history' : 'Pause history');
   $('#history-status').textContent = paused ? 'History is paused. New plays won’t be added.' : '';
-  $('#no-results p').textContent = paused ? 'Resume history to save new plays.' : 'Videos you play in this browser will appear here.';
+  $('#no-results p').textContent = paused ? 'Resume history to save new plays.' :
+    syncing ? 'Videos you play on connected devices will appear here.' : 'Videos you play in this browser will appear here.';
 }
 
 if (feed === 'history') {
@@ -130,7 +131,9 @@ if (feed === 'history') {
       pause.focus();
     }, 'pill white');
     modal('Clear watch history?',
-      el('p', '', 'This clears watch history and replay counts for this account in this browser. Your downloads and playback positions will stay saved.'),
+      el('p', '', syncing ?
+        'Clear watch history on all connected devices and replay counts in this browser? Downloads and playback positions will stay saved.' :
+        'This clears watch history and replay counts for this account in this browser. Your downloads and playback positions will stay saved.'),
       el('div', 'history-confirm', cancel, clear));
     cancel.focus();
   };
@@ -491,8 +494,16 @@ if (profile?.layout === 'tabs') {
   });
 } else render();
 window.addEventListener('pageshow', event => { if (event.persisted) render(); });
+let pendingRender;
 window.addEventListener('storage', event => {
+  if (event.key?.startsWith(storagePrefix + 'sync-')) return;
   if (event.key === storagePrefix + 'historyPaused') {
     if (feed === 'history') renderHistoryPause();
-  } else if (!event.key?.startsWith(storagePrefix + 'position:') && !event.key?.startsWith(storagePrefix + 'replays:')) render();
+  } else if (!event.key?.startsWith(storagePrefix + 'position:') && !event.key?.startsWith(storagePrefix + 'replays:')) {
+    // A sync refresh can change several lists and ratings together.
+    pendingRender ??= requestAnimationFrame(() => {
+      pendingRender = null;
+      render();
+    });
+  }
 });

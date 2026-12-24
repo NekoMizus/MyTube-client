@@ -338,6 +338,9 @@ function setupFeed() {
   seek.oninput = () => { video.currentTime = seek.valueAsNumber; showProgress(); };
   video.ontimeupdate = video.ondurationchange = showProgress;
   $('#short-save').onclick = () => { toggleSaved(storage.get('saved', []), items[index]); showSaved(); };
+  window.addEventListener('storage', event => {
+    if (event.key === storagePrefix + 'saved') showSaved();
+  });
   $('#short-share').onclick = () => share({url:url(items[index])});
   $('#short-more').onclick = showMore;
   $('#short-title').onclick = () => {
