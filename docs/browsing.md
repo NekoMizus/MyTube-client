@@ -171,6 +171,28 @@ view counts can be approximate. Opening a video starts the usual watch
 download, including more detailed metadata. Accounts without **Add videos**
 see only channels and videos with local media.
 
+### Download or organize several videos
+
+On a channel or [playlist](playlists.md), choose **Download all** to review
+the count and queue missing videos. This covers the entire saved list,
+including Shorts and all merged channel sources. Use **Update video list**
+first if you need newer uploads.
+
+Choose **Select videos** to pick individual entries. **Select all** includes
+the entire current tab, even videos farther down the page. Picks stay
+selected when you sort or switch tabs. **Clear** resets all picks.
+
+- **Download** queues missing videos once. Downloads require **Add videos**.
+  Keep the dialog open until submission finishes. If the queue fills,
+  MyTube waits for space. Closing the dialog stops further submissions.
+  Check **Settings → Download queue** for jobs already submitted.
+- **Add to playlist** copies the selected entries in list order to one of
+  your playlists or a new one. You can select repeated entries separately.
+- **Set storage** lets admins assign a label to the selected videos. It
+  moves existing files and sets the destination for future downloads.
+
+Playlist and storage changes accept up to 10,000 entries at a time.
+
 ### Duplicate channels
 
 On a channel page, choose **Report as duplicate**. Search your library by
@@ -205,7 +227,7 @@ the unread count. **View subscriptions** opens the full feed.
 With **Add videos**, MyTube checks the channel’s video list every 24 hours
 while the server is running. Overdue checks resume on startup. The first
 current list sets the starting point. New listings found by automatic or
-manual updates trigger alerts. Videos download only when opened.
+manual updates trigger alerts. Alerts do not download the videos.
 
 Subscribers share a single [queued check](https://github.com/NekoMizus/MyTube/blob/main/docs/downloads.md#queue-and-limits).
 It uses one eligible account’s download allowance. Without **Add videos**,

@@ -3,7 +3,7 @@ import test from 'node:test';
 
 globalThis.document = {body:{dataset:{user:'2', csrf:'session proof'}}};
 globalThis.BroadcastChannel = undefined;
-const {downloadJob, runJob} = await import('../website/static/jobs.js');
+const {downloadJob, runJob, queueVideos} = await import('../website/static/jobs.js');
 
 test('Send the storage label ID to the selected playlist and poll the shared queue', async t => {
   const path = '/admin/storage/playlist/ytPL1';
@@ -60,4 +60,33 @@ test('Cached, denied and failed jobs preserve their distinct results', async t =
   assert.equal(failure.ok, false);
   assert.equal(failure.status, 502);
   assert.equal(failure.error, 'Failed');
+});
+
+test('Bulk downloads resume after a partial batch and stop at a configured limit', async t => {
+  const ids = Array.from({length:260}, (_, i) => 'nv:sm' + (i + 1));
+  const sent = [];
+  const replies = [
+    {processed:5, queued:5, retry_after:0.001, message:'Wait'},
+    {processed:250, queued:250},
+    {processed:0, message:'Account limit reached'}
+  ];
+  t.mock.method(globalThis, 'fetch', (url, options) => {
+    assert.equal(url, '/api/v1/downloads/batch');
+    assert.equal(options.method, 'POST');
+    sent.push(JSON.parse(options.body).video_ids);
+    return Response.json(replies.shift());
+  });
+  const progress = [];
+  await queueVideos(ids, count => progress.push(count), new AbortController().signal);
+  assert.deepEqual(progress, [5, 255, 255]);
+  assert.deepEqual(sent, [ids.slice(0, 250), ids.slice(5, 255), ids.slice(255)]);
+});
+
+test('Closing the dialog during a queue wait stops further batches', async t => {
+  const controller = new AbortController();
+  const fetch = t.mock.method(globalThis, 'fetch', () =>
+    Response.json({processed:0, retry_after:60, message:'Wait'}));
+  const task = queueVideos(['nv:sm9'], () => queueMicrotask(() => controller.abort()), controller.signal);
+  await assert.rejects(task, {name:'AbortError'});
+  assert.equal(fetch.mock.callCount(), 1);
 });

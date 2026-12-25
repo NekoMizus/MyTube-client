@@ -17,7 +17,7 @@ let timer, pending = false, recheck = false;
 const updates = new WeakMap();
 
 // One queue snapshot serves all cards, including repeated playlist entries.
-async function refresh() {
+export async function refresh() {
   clearTimeout(timer);
   if (document.hidden || !document.querySelector('[data-download-id]')) return;
   if (pending) {

@@ -2,6 +2,7 @@
 {% from "components.html" import csrf %}
 {% block head %}
   <link rel="stylesheet" href="/static/playlists.css">
+  <link rel="stylesheet" href="/static/selection.css">
   <script id="playlist-data" type="application/json">{{ data|tojson }}</script>
   <script type="module" src="/static/playlists.js"></script>
 {% endblock %}

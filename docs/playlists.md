@@ -15,6 +15,9 @@ Choose **Play all** or a video to open the playlist queue on Watch. Next
 follows the playlist and stops at its end. Playlist autoplay starts on
 and has its own saved playback setting.
 
+Use **Download all** to queue missing videos. Choose **Select videos** to
+[download, copy or set storage for selected entries](browsing.md#download-or-organize-several-videos).
+
 ## Link formats
 
 | Source | Accepted links |

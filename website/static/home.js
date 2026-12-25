@@ -10,6 +10,7 @@ import { directory } from './sidebar.js';
 import { subscriptionFeed } from './subscriptions.js';
 import { setupTabs } from './search-tabs.js';
 import { channelVideos, uploadSection } from './channel-videos.js';
+import { setupSelection } from './selection.js';
 import { setupLoadMore } from './pagination.js';
 import { homeBlocks } from './home-blocks.js';
 import { estimatedPlays } from './replays.js';
@@ -147,6 +148,8 @@ const uploads = channelVideos(directory, videos);
 const { labels } = uploads;
 let page = 1;
 let sort = 'Latest';
+const selection = channel && uploads.total ?
+  setupSelection($('#grid'), $('.selection-controls'), () => uploads.sorted(sort), true) : null;
 let activeSource;
 let requestedSection = params.get('tab');
 const select = $('#update-source select');
@@ -449,13 +452,18 @@ function appendHome(grid, {regular, rows}, count, saved, manual) {
 }
 
 function renderLibrary(grid, items, saved) {
+  selection?.section(items);
   const size = 48;
   page = Math.max(1, Math.min(page, Math.ceil(items.length / size)));
   let offset = 0;
   function appendVideos(manual) {
-    const batch = items.slice(offset, page * size).map(v => videoCard(v, saved, feed, render, labels.get(sourceKey(v))));
+    const batch = items.slice(offset, page * size).map(v => {
+      const card = videoCard(v, saved, feed, render, labels.get(sourceKey(v)));
+      selection?.bind(card, v);
+      return card;
+    });
     grid.append(...batch);
-    if (manual) batch[0].querySelector('.title').focus({preventScroll:true});
+    if (manual) (batch[0].querySelector('.video-choice input') || batch[0].querySelector('.title')).focus({preventScroll:true});
     offset += batch.length;
     offerNextPage(offset < items.length, appendVideos);
   }

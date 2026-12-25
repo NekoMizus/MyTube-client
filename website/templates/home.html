@@ -2,6 +2,7 @@
 {% from "components.html" import csrf %}
 {% block head %}
   <link rel="stylesheet" href="/static/home.css">
+  <link rel="stylesheet" href="/static/selection.css">
   <link rel="stylesheet" href="/static/home-blocks.css">
   <script id="home-data" type="application/json">{{ data|tojson }}</script>
   <script type="module" src="/static/home.js"></script>
@@ -54,7 +55,9 @@
       <button class="pill" data-update="videos">Update video list</button>
       <button class="pill" data-update="shorts" hidden>{{ icon("download") }}Get Shorts</button>
       {% endif %}
-      {% if g.admin %}<button id="channel-storage" class="pill" hidden>{{ icon("storage") }}Set storage</button>{% endif %}
+      <div class="selection-controls">
+        {% if g.admin %}<button id="channel-storage" class="pill" hidden>{{ icon("storage") }}Set storage</button>{% endif %}
+      </div>
       <button id="report-channel" class="pill" hidden>{{ icon("duplicates") }}Report as duplicate</button>
     </div>
     <p role="status"></p>

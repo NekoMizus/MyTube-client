@@ -247,28 +247,56 @@ $('#create')?.addEventListener('click', () => {
   form.querySelector('input').focus();
 });
 
-export async function addToPlaylist(item) {
+export function addToPlaylist(item) {
+  return choosePlaylist({video_id:item.id});
+}
+
+export async function choosePlaylist(selection) {
   const body = el('div', '', 'Loading playlists…');
   modal('Save to playlist', body);
+  const status = el('p');
+  status.setAttribute('role', 'status');
+  async function save(list, title) {
+    const controls = body.querySelectorAll('button, input');
+    for (const control of controls) control.disabled = true;
+    status.textContent = 'Saving…';
+    try {
+      const path = list ? '/playlists/' + encodeURIComponent(list.id) + '/items' : '/playlists';
+      const response = await api(path, {method:'POST', json:list ? selection : {...selection, title}});
+      const result = await response.json();
+      if (response.ok) {
+        if (body.isConnected) $('#dialog').close();
+        toast('Saved to ' + (list || result).title);
+        return;
+      }
+      status.textContent = result.error?.message || 'Couldn’t save to this playlist.';
+    } catch {
+      status.textContent = 'Connection lost. Check the playlist before retrying.';
+    }
+    for (const control of controls) control.disabled = false;
+  }
+  function create() {
+    const input = el('input');
+    input.required = true;
+    input.maxLength = 150;
+    const form = el('form', 'selection-create', el('label', '', 'Playlist title', input),
+      el('p', 'secondary', 'Everyone with library access can see this playlist.'),
+      button('Create playlist', null, 'pill blue'), status);
+    form.onsubmit = event => {
+      event.preventDefault();
+      save(null, input.value);
+    };
+    body.replaceChildren(form);
+    input.focus();
+  }
   try {
     const response = await api('/me/playlists');
     if (!response.ok) throw new Error();
     const { playlists } = await response.json();
-    body.replaceChildren(...playlists.map(list => menuItem('save',list.title,async event => {
-      const control = event.currentTarget;
-      control.disabled = true;
-      try {
-        const response = await api('/playlists/' + encodeURIComponent(list.id) + '/items', {
-          method:'POST', json:{video_id:item.id}
-        });
-        if (!response.ok) throw new Error();
-        if (body.isConnected) $('#dialog').close();
-        toast('Saved to ' + list.title);
-      } catch {
-        control.disabled = false;
-        body.append(el('p','','Couldn’t add this video. Check your library access.'));
-      }
-    })), menuItem('plus','New playlist','/playlist?new=1&video=' + encodeURIComponent(item.id)));
+    const action = selection.video_ids ? create : '/playlist?new=1&video=' + encodeURIComponent(selection.video_id);
+    body.replaceChildren(...playlists.map(list => menuItem('save', list.title, () => save(list))),
+      menuItem('plus', 'New playlist', action), status);
+    if (selection.video_ids) body.prepend(el('p', 'secondary', selection.video_ids.length.toLocaleString() + ' selected'));
   } catch {
     body.textContent = 'Couldn’t load playlists. Reload to check your connection.';
   }

@@ -12,13 +12,15 @@ function videos(count) {
 }
 
 export async function setStorage(kind, target, title) {
-  const path = '/admin/storage/' + kind + '/' + encodeURIComponent(target);
+  const selected = kind === 'selection';
+  const path = selected ? '/admin/storage/selection' : '/admin/storage/' + kind + '/' + encodeURIComponent(target);
+  const selection = selected ? {video_ids:target} : {};
   const status = el('p', 'secondary', 'Loading storage labels…');
   status.setAttribute('role', 'status');
   const form = el('form', 'storage-form', el('strong', '', title), status);
   modal('Set storage', form);
   try {
-    const response = await api(path);
+    const response = selected ? await api(path + '/options', {method:'POST', json:selection}) : await api(path);
     const {locations, total, current, error} = await response.json();
     if (!response.ok) {
       status.textContent = error?.message || 'Couldn’t load storage labels.';
@@ -44,7 +46,7 @@ export async function setStorage(kind, target, title) {
     };
     select.onchange = update;
     update();
-    const scope = kind === 'video' ? 'this video' : videos(total) + ' in this ' + kind;
+    const scope = selected ? videos(total) : kind === 'video' ? 'this video' : videos(total) + ' in this ' + kind;
     status.textContent = 'Set storage for ' + scope + ' across the shared library. ' +
       'MyTube moves existing files and saves later downloads there.';
     form.append(el('label', '', 'Storage label', select), apply);
@@ -56,7 +58,7 @@ export async function setStorage(kind, target, title) {
       status.textContent = 'Submitting…';
       const label = select.selectedOptions[0].text;
       try {
-        const job = await runJob(path, {id:Number(select.value)}, {waiting:({id}) => {
+        const job = await runJob(path, {...selection, id:Number(select.value)}, {waiting:({id}) => {
           status.textContent = 'Job #' + id + ' is in the download queue. You can close this window.';
         }});
         if (job.ok) {

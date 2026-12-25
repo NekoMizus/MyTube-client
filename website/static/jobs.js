@@ -27,3 +27,33 @@ export async function runJob(path, task, {waiting, signal} = {}) {
     error:job.error?.message, result:job.result
   };
 }
+
+// Each response commits a prefix. Send the remaining IDs only while the dialog is open.
+export async function queueVideos(ids, progress, signal) {
+  let processed = 0;
+  while (processed < ids.length) {
+    signal.throwIfAborted();
+    const batch = ids.slice(processed, processed + 250);
+    const response = await api('/downloads/batch', {method:'POST', json:{video_ids:batch}, signal});
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error?.message || 'Couldn’t queue these videos.');
+    if (!Number.isInteger(result.processed) || result.processed < 0 || result.processed > batch.length ||
+        (result.processed < batch.length && !result.message)) throw new Error('Invalid queue response.');
+    processed += result.processed;
+    if (result.queued || result.joined) watchQueue?.postMessage('queued');
+    progress(processed, result);
+    if (!result.retry_after) {
+      if (result.message) return;
+      continue;
+    }
+    await new Promise(resolve => {
+      const timer = setTimeout(finish, result.retry_after * 1000);
+      function finish() {
+        clearTimeout(timer);
+        signal.removeEventListener('abort', finish);
+        resolve();
+      }
+      signal.addEventListener('abort', finish, {once:true});
+    });
+  }
+}

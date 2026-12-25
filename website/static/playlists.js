@@ -1,4 +1,5 @@
 import { setStorage } from './set-storage.js';
+import { setupSelection } from './selection.js';
 import { api, submitWithApi } from './client.js';
 import { $, data, toast } from './ui.js';
 import { downloadJob } from './jobs.js';
@@ -87,6 +88,8 @@ if (order) {
   const records = new Map(data.videos.map(item => [item.entry_id, item]));
   const byId = new Map(all.map(row => [Number(row.dataset.entry), row]));
   const sequence = () => [...rows.querySelectorAll('[data-entry]')].map(row => Number(row.dataset.entry));
+  const selection = all.length ? setupSelection(rows, $('.selection-controls'),
+    () => sequence().map(id => records.get(id))) : null;
   let custom = mode.value === 'custom' ? sequence() : null;
   let dragged;
   function moved() {
@@ -96,6 +99,7 @@ if (order) {
     for (const row of all) row.classList.remove('dragging');
   }
   for (const row of all) {
+    selection.bind(row, records.get(Number(row.dataset.entry)));
     const link = row.querySelector('.list-link');
     addAvailability(records.get(Number(row.dataset.entry)), link.querySelector('.list-cover'), link);
     row.querySelector('.move-up').onclick = event => {
