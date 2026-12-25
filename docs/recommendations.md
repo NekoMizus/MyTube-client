@@ -16,7 +16,10 @@ the top match in place. Topic filters keep the same order. **Next** and
 autoplay use the top match unless a playlist supplies the next video.
 
 With **Add videos**, starting playback [queues missing videos](https://github.com/NekoMizus/MyTube/blob/main/docs/downloads.md#watch-downloads)
-from the first 50 recommendations only. The next video takes priority.
+from the top recommendation by default. Under **Settings → Recommendations**,
+set **Recommendations to queue on Watch** to check the first 1–50 suggestions
+or enter 0 to disable automatic queuing. When enabled, the next playlist
+entry gets priority even if it’s outside that range.
 
 ## Home blocks
 

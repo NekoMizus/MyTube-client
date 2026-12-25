@@ -101,6 +101,18 @@ test('Closing the dialog during a queue wait stops further batches', async t => 
   assert.equal(fetch.mock.callCount(), 1);
 });
 
+test('Watch queues one recommendation by default and none at zero', async t => {
+  const sent = [];
+  t.mock.method(globalThis, 'fetch', (url, options) => {
+    sent.push(JSON.parse(options.body));
+    return Response.json({processed:1, queued:1});
+  });
+  const items = [{id:'next'}, {id:'other'}];
+  await recommendationQueue('current', t.mock.fn()).update(items, items[0]);
+  await recommendationQueue('current', t.mock.fn(), 0).update(items, {id:'playlist-next'});
+  assert.deepEqual(sent, [{mode:'up_next', video_ids:['next']}]);
+});
+
 test('Watch queues only missing videos on the first page and prioritizes playlist Up next', async t => {
   const items = Array.from({length:260}, (_, i) => ({id:'nv:sm' + (i + 1)}));
   const sent = [];
@@ -112,7 +124,7 @@ test('Watch queues only missing videos on the first page and prioritizes playlis
     return Response.json({processed, queued:processed, ...wait});
   });
   const refresh = t.mock.fn();
-  const queue = recommendationQueue('current', refresh);
+  const queue = recommendationQueue('current', refresh, 50);
   const next = {id:'playlist-next'};
   const list = [{id:'current'}, {id:'cached', local:true}, ...items];
   await queue.update(list, next);
@@ -138,7 +150,7 @@ test('Returning to Watch resumes only the unsubmitted videos after a queue wait'
       ? {processed:1, joined:1, retry_after:60, message:'Wait'}
       : {processed:1, queued:1});
   });
-  const queue = recommendationQueue('current', () => queueMicrotask(queue.stop));
+  const queue = recommendationQueue('current', () => queueMicrotask(queue.stop), 2);
   const items = [{id:'next'}, {id:'other'}];
   await assert.rejects(queue.update(items, items[0]), {name:'AbortError'});
   await queue.update(items, items[0]);

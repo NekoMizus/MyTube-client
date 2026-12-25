@@ -64,7 +64,7 @@ export async function queueVideos(ids, progress, signal, mode) {
 export const watchPageSize = 50;
 
 // Metadata and exclusions can change the list after playback has started.
-export function recommendationQueue(currentId, refresh) {
+export function recommendationQueue(currentId, refresh, limit = 1) {
   const submitted = new Set([currentId]);
   let controller, previousNext;
   function stop() {
@@ -72,10 +72,11 @@ export function recommendationQueue(currentId, refresh) {
   }
   function update(items, next) {
     stop();
+    if (!limit) return;
     const upcoming = next && !next.local && next.id !== currentId ? next.id : null;
     const ids = new Set();
     if (upcoming && upcoming !== previousNext) ids.add(upcoming);
-    for (const item of items.slice(0, watchPageSize)) {
+    for (const item of items.slice(0, limit)) {
       if (!item.local && !submitted.has(item.id)) ids.add(item.id);
     }
     if (!ids.size) return;

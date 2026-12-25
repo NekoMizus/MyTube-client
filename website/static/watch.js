@@ -182,7 +182,7 @@ async function queueRecommendations() {
 }
 if ($('#create')) {
   video.addEventListener('playing', () => {
-    downloads = recommendationQueue(info.id, refreshAvailability);
+    downloads = recommendationQueue(info.id, refreshAvailability, feedSettings.weights?.watch_queue_size);
     queueRecommendations();
   }, {once:true});
   window.addEventListener('pagehide', () => downloads?.stop());
