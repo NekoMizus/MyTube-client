@@ -119,7 +119,7 @@
         </div>
         <button class="pill" id="share">{{ icon("share") }}Share</button>
         <button class="pill" id="clip" {% if not video.local %}hidden{% endif %}>{{ icon("clip") }}Clip</button>
-        <button class="pill" id="save">{{ icon("save") }}<span>Save</span></button>
+        <button class="pill" id="save" aria-label="Save to playlist">{{ icon("save") }}<span>Save</span></button>
         <button class="pill circle" id="more" aria-label="More actions">{{ icon("more") }}</button>
       </div>
     </div>
