@@ -10,14 +10,16 @@ export function isSubscribed(subscriptions, item) {
   if (!item || item.unknown_channel) return false;
   item = mergedChannel(item);
   return hasBell(item.channel_id) || subscriptions.includes(channelKey(item)) ||
-    subscriptions.includes(item.uploader_id || item.channel);
+    (!item.sources && subscriptions.includes(item.uploader_id || item.channel));
 }
 
 export async function unsubscribe(item) {
+  item = mergedChannel(item);
   // Leave the local subscription intact if the account's bell couldn't be turned off.
   if (hasBell(item.channel_id)) await setBell(item.channel_id, false);
   const subscriptions = storage.get('subscriptions', []);
-  const ids = new Set([channelKey(item), item.uploader_id || item.channel]);
+  const ids = new Set([channelKey(item)]);
+  if (!item.sources) ids.add(item.uploader_id || item.channel);
   const remaining = subscriptions.filter(id => !ids.has(id));
   const changes = subscriptions.filter(id => ids.has(id))
     .map(channel => ({kind:'subscription', channel, remove:true}));

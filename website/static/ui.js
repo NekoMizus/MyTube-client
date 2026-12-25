@@ -1,3 +1,4 @@
+import { mergedSubscriptions, subscriptionRedirects } from './subscriptions.js';
 import { createSearchHistory, createWatchHistory } from './history.js';
 import { accountPrefix, removeReplays } from './storage.js';
 import { syncKey } from './sync-data.js';
@@ -12,13 +13,7 @@ const counts = new Intl.NumberFormat('en-US', {notation:'compact', maximumSignif
 export const compact = n => counts.format(n);
 export const storagePrefix = accountPrefix(document.body.dataset.user);
 const redirects = new Map(Object.entries(JSON.parse($('#video-redirects')?.textContent || '{}')));
-const channelRedirects = new Map();
-for (const profile of data.channels || []) {
-  for (const source of profile.sources || []) {
-    channelRedirects.set(source.channel_id, profile);
-    if (source.uploader_id) channelRedirects.set(source.uploader_id, profile);
-  }
-}
+const channelRedirects = subscriptionRedirects(data.channels || []);
 export const mergedChannel = item => channelRedirects.get(item.channel_id || item.uploader_id) || item;
 
 await sync.start();
@@ -29,7 +24,12 @@ export const storage = {
       const value = syncing && syncKey(key) ? sync.read(key) : JSON.parse(localStorage.getItem(storagePrefix + key));
       if (Array.isArray(fallback) && !Array.isArray(value)) return fallback;
       if (channelRedirects.size && key === 'subscriptions' && Array.isArray(value)) {
-        return [...new Set(value.map(id => channelRedirects.get(id)?.channel_id || id))];
+        const merged = mergedSubscriptions(value, channelRedirects);
+        if (!syncing && (merged.length !== value.length || merged.some((id, i) => id !== value[i]))) {
+          try { localStorage.setItem(storagePrefix + key, JSON.stringify(merged)); }
+          catch { /* The merged list is still usable in read-only storage. */ }
+        }
+        return merged;
       }
       if (redirects.size && (key === 'saved' || key === 'history') && Array.isArray(value)) {
         return [...new Set(value.map(id => redirects.get(id) || id))];

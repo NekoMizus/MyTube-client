@@ -15,3 +15,24 @@ export function subscriptionFeed({ channels, owner }, videos, subscribed) {
   const profiles = [...followed.values()].sort((a,b) => a.item.channel.localeCompare(b.item.channel));
   return { items, profiles };
 }
+
+// Use exact handles only when they identify one source in the directory.
+export function subscriptionRedirects(profiles) {
+  const redirects = new Map();
+  const handles = new Map();
+  for (const profile of profiles) {
+    for (const source of profile.sources || [profile]) {
+      if (profile.sources) redirects.set(source.channel_id, profile);
+      const handle = source.uploader_id;
+      if (handle) handles.set(handle, handles.has(handle) ? null : profile);
+    }
+  }
+  for (const [handle, profile] of handles) {
+    if (profile?.sources && !redirects.has(handle)) redirects.set(handle, profile);
+  }
+  return redirects;
+}
+
+export function mergedSubscriptions(values, redirects) {
+  return [...new Set(values.map(id => redirects.get(id)?.channel_id || id))];
+}

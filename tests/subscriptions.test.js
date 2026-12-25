@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { subscriptionFeed } from '../website/static/subscriptions.js';
+import { mergedSubscriptions, subscriptionFeed, subscriptionRedirects } from '../website/static/subscriptions.js';
 
 const atlas = {channel_id:'a', channel:'Atlas', uploader_id:'@atlas'};
 const brook = {channel_id:'b', channel:'Brook'};
@@ -28,4 +28,13 @@ test('Removing subscriptions updates the same channel list and video feed down t
   assert.deepEqual(feed(), {profiles:[{item:brook, total:1}], items:[videos[1]]});
   following.clear();
   assert.deepEqual(feed(), {profiles:[], items:[]});
+});
+
+test('Device subscriptions collapse merged sources without guessing ambiguous handles', () => {
+  const kept = {...atlas, sources:[atlas, {...brook, uploader_id:'@Example'}, {...coast, uploader_id:'@shared'}]};
+  const redirects = subscriptionRedirects([kept, {channel_id:'d', uploader_id:'@shared'}]);
+  for (const ids of [[], ['a'], ['b'], ['a','b'], ['@atlas','b','c'], ['@Example']]) {
+    assert.deepEqual(mergedSubscriptions(ids, redirects), ids.length ? ['a'] : []);
+  }
+  assert.deepEqual(mergedSubscriptions(['@example','@shared','b'], redirects), ['@example','@shared','a']);
 });
