@@ -298,6 +298,9 @@ for the full player, including clips and A–B looping.
 
 ## Player
 
+Choose **Save** to add the video to a playlist or create one. Use
+**More actions → Save to Watch later** to save it for later.
+
 Press **?** to see the keyboard shortcuts. Click the elapsed time to show the
 remaining time, or click the chapter name to browse chapters. Expand the
 description to open the time-linked transcript.

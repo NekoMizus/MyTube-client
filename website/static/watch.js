@@ -28,27 +28,16 @@ const list = [info,...data.related];
 const saved = storage.get('saved', []);
 const stats = $('#stats');
 
-function save(item) {
-  toggleSaved(saved, item);
-  updateSave();
-}
-
-function updateSave() {
-  $('#save span').textContent = saved.includes(info.id) ? 'Saved' : 'Save';
-  $('#save').ariaPressed = String(saved.includes(info.id));
-}
-$('#save').onclick = () => save(info);
-updateSave();
+$('#save').onclick = () => addToPlaylist(info);
 window.addEventListener('storage', event => {
   if (event.key !== storagePrefix + 'saved') return;
   saved.splice(0, saved.length, ...storage.get('saved', []));
-  updateSave();
 });
 
 setupClipEditor(video, segment);
 $('#share').onclick = () => data.clip ? share(data.clip) : share(info, info.local ? video : null);
 $('#more').onclick = () => {
-  const options = [menuItem('save',saved.includes(info.id) ? 'Remove from Watch later' : 'Save to Watch later',() => save(info)),
+  const options = [menuItem('save',saved.includes(info.id) ? 'Remove from Watch later' : 'Save to Watch later',() => toggleSaved(saved, info)),
     menuItem('save','Save to playlist',() => addToPlaylist(info))];
   options.push(...storageMenu(info));
   if (info.is_short) options.push(menuItem('shorts','Watch as Short',videoLink(info)));
@@ -172,7 +161,7 @@ function recommendation(item, refresh) {
   addScore(item, thumbnail, link);
   addAvailability(item, thumbnail, link);
   const actions = button('More options for ' + item.title,() => {
-    menu(actions,menuItem('save',saved.includes(item.id) ? 'Remove from Watch later' : 'Save to Watch later',() => save(item)),
+    menu(actions,menuItem('save',saved.includes(item.id) ? 'Remove from Watch later' : 'Save to Watch later',() => toggleSaved(saved, item)),
       menuItem('save','Save to playlist',() => addToPlaylist(item)), menuItem('share','Share',() => share({url:videoLink(item)})),
       ...storageMenu(item), ...hideOptions(item, refresh));
   },'circle',icon('more','vertical'));
