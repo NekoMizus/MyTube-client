@@ -285,6 +285,7 @@ main>.profile strong {font-size:20px}
 .comparison .avatar {color:var(--fg);width:76px;height:76px;margin:4px 0 12px;font-size:30px}
 
 /* Download queue */
+.title-row:has(#queue-actions) {flex-wrap:wrap}
 #queue .row>div {flex:1}
 #queue .job-title {margin-top:5px;line-height:1.4}
 #queue [data-state=running] {align-items:start}

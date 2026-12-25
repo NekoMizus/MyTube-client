@@ -21,6 +21,7 @@ export async function runJob(path, task, {waiting, signal} = {}) {
     signal?.throwIfAborted();
     response = await api('/jobs/' + job.id, {signal});
     job = await response.json();
+    if (response.status === 404) return {ok:false, status:404, error:'This job is no longer in the queue.'};
   }
   return {
     ok:response.ok && job.state !== 'failed', status:job.status ?? response.status,

@@ -59,6 +59,18 @@ test('Library feeds keep their original order and only offer a split when Shorts
   assert.deepEqual(uploadSection(videos, 'shorts', {}), {items:videos});
 });
 
+test('Unlabeled downloads include videos and Shorts and work without a Shorts tab', () => {
+  const options = {unlabeled:true};
+  const local = {id:'local', unlabeled:true};
+  const moved = {id:'archive', unlabeled:false};
+  const short = {id:'short', unlabeled:true, is_short:true};
+  const items = [local, moved, short];
+  assert.deepEqual(uploadSection(items, 'unlabeled', options), {items:[local, short], section:'unlabeled'});
+  assert.deepEqual(uploadSection(items, 'unlabeled', {}), {items, section:'all'});
+  assert.deepEqual(uploadSection([local, moved], null, options), {items:[local, moved], section:'all'});
+  assert.deepEqual(uploadSection([moved], 'unlabeled', options), {items:[], section:'unlabeled'});
+});
+
 test('Playlists are separate from uploads even before any videos are listed', () => {
   const options = {channel:'studio', playlists:true};
   assert.deepEqual(uploadSection([], 'playlists', options), {items:[], section:'playlists'});

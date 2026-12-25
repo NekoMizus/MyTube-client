@@ -163,6 +163,11 @@ const firstYouTube = combined.find(youtubeChannel);
 const firstPlaylistSource = combined.find(playlistSource);
 let previousSource;
 const sectionsBar = $('#upload-sections');
+const unlabeled = !!$('[data-section="unlabeled"]');
+if (unlabeled) window.addEventListener('videostoragechange', ({detail}) => {
+  byId.get(detail.id).unlabeled = detail.unlabeled;
+  if (requestedSection === 'unlabeled') render();
+});
 for (const control of sectionsBar.children) {
   control.hidden = !!channel && control.dataset.section === 'all';
   control.onclick = () => {
@@ -195,8 +200,10 @@ function selectUploads(grid, items) {
   const playlists = !!profile?.channel_id && !!(firstPlaylistSource || playlistSource(updateSource()));
   const canGetShorts = getShorts && profile?.channel_id && (firstYouTube || youtubeChannel(updateSource()));
   $('[data-section="playlists"]').hidden = !playlists;
-  $('[data-section="shorts"]').hidden = !canGetShorts && !items.some(item => item.is_short);
-  const result = uploadSection(items, requestedSection, { channel, canGetShorts, playlists });
+  const split = canGetShorts || items.some(item => item.is_short);
+  $('[data-section="shorts"]').hidden = !split;
+  $('[data-section="videos"]').hidden = unlabeled && !split;
+  const result = uploadSection(items, requestedSection, { channel, canGetShorts, playlists, unlabeled });
   const shorts = result.section === 'shorts';
   const lists = result.section === 'playlists';
   const eligible = lists ? playlistSource : youtubeChannel;
@@ -391,6 +398,9 @@ function render() {
     if (result.section === 'shorts') {
       emptyTitle = 'No Shorts here yet';
       if (getShorts && !getShorts.hidden) hint = 'Select Get Shorts to check this channel for new Shorts.';
+    } else if (result.section === 'unlabeled') {
+      emptyTitle = 'No unlabeled downloads';
+      hint = 'Videos stored in the default library appear here.';
     }
     renderLibrary(grid, items, saved);
   }

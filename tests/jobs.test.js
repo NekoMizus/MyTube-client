@@ -45,6 +45,16 @@ test('Poll a queued download with the API session header until its terminal stat
   }
 });
 
+test('Polling stops with a clear message when the queued job disappears', async t => {
+  const replies = [
+    Response.json({id:17}, {status:202, headers:{'Retry-After':'0.001'}}),
+    Response.json({error:{message:'Not Found'}}, {status:404})
+  ];
+  t.mock.method(globalThis, 'fetch', () => replies.shift());
+  const result = await downloadJob({kind:'video', video_id:'nv:sm9'});
+  assert.deepEqual(result, {ok:false, status:404, error:'This job is no longer in the queue.'});
+});
+
 test('Cached, denied and failed jobs preserve their distinct results', async t => {
   const replies = [
     Response.json({cached:true, result:{channel_id:'A'}}),

@@ -71,6 +71,9 @@
     <button data-section="videos">Videos</button>
     <button data-section="shorts">{{ icon("shorts") }}Shorts</button>
     <button data-section="playlists" hidden>Playlists</button>
+    {% if g.admin and request.args.get('feed') == 'downloads' and not request.args.get('channel', '').strip() %}
+    <button data-section="unlabeled" title="Downloads in the default library">Unlabeled</button>
+    {% endif %}
   </div>
   <div id="channel-videos" hidden>
     <h2>Videos</h2>

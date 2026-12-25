@@ -8,7 +8,8 @@ only metadata and related suggestions. Each video appears once. Opening a
 suggestion starts the normal download on the watch page. **Downloads** lists
 only videos with a local media file.
 
-Admins can choose **⋯ → Set storage** on a video or **Set storage** on a
+Admins can open **Downloads → Unlabeled** to find videos and Shorts in
+the default library. Choose **⋯ → Set storage** on a video or **Set storage** on a
 channel or playlist page. Select a [storage label](https://github.com/NekoMizus/MyTube/blob/main/docs/downloads.md#set-storage-for-specific-videos)
 to move existing files and choose where the selected videos download.
 

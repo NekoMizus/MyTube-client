@@ -57,13 +57,18 @@ export async function setStorage(kind, target, title) {
       apply.disabled = select.disabled = true;
       status.textContent = 'Submitting…';
       const label = select.selectedOptions[0].text;
+      const destination = Number(select.value);
       try {
-        const job = await runJob(path, {...selection, id:Number(select.value)}, {waiting:({id}) => {
+        const job = await runJob(path, {...selection, id:destination}, {waiting:({id}) => {
           status.textContent = 'Job #' + id + ' is in the download queue. You can close this window.';
         }});
         if (job.ok) {
           if (form.isConnected) $('#dialog').close();
           toast('Storage set to ' + label + ' for ' + videos(job.result.processed));
+          if (kind === 'video') {
+            const detail = {id:target, unlabeled:destination === 0};
+            window.dispatchEvent(new CustomEvent('videostoragechange', {detail}));
+          }
           return;
         }
         status.textContent = job.error || 'Couldn’t set storage. Check your download queue.';

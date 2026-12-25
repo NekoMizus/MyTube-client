@@ -202,6 +202,13 @@ def storage():
     return render_template("storage.html", error=error, **call("/admin/storage"))
 
 
+@admin.post("/queue/clear")
+def clear_queue():
+    removed = call("/admin/queue", method="DELETE")["removed"]
+    flash(f"Removed {removed} queued {'job' if removed == 1 else 'jobs'}.")
+    return redirect(url_for("jobs.queue"))
+
+
 @admin.route("/limits", methods=["GET", "POST"])
 def limits():
     error = None

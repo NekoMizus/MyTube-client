@@ -134,7 +134,7 @@ async function load(item, signal) {
     if (!result.video.local && !signal.aborted && $('#create')) {
       message('Downloading Short…');
       const response = await downloadJob({kind:'video', video_id:item.id}, {signal});
-      if (response.status === 429) {
+      if (response.status === 404 || response.status === 429) {
         if (!signal.aborted) message(response.error, () => select(index));
         return;
       }

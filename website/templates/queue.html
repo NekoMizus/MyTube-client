@@ -1,7 +1,20 @@
 {% extends "settings.html" %}
 {% set active = "jobs.queue" %}
 {% set heading = "Download queue" %}
-{% block action %}<a href="{{ url_for(active) }}" class="pill">Refresh</a>{% endblock %}
+{% block action %}
+<div class="buttons" id="queue-actions">
+  <a href="{{ url_for(active) }}" class="pill">Refresh</a>
+  {% if g.admin %}
+  <form id="clear-queue" action="{{ url_for('admin.clear_queue') }}" method="post">
+    {{ csrf() }}
+    {% if waiting %}
+    <noscript><label class="row"><input type="checkbox" required>Remove all waiting jobs for everyone. Running jobs will continue.</label></noscript>
+    {% endif %}
+    <button class="pill danger"{% if not waiting %} disabled{% endif %}>Clear queue</button>
+  </form>
+  {% endif %}
+</div>
+{% endblock %}
 {% block content %}
 <script type="module" src="/static/queue.js"></script>
 <p id="queue-warning" class="danger" role="status"></p>

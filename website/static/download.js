@@ -45,7 +45,7 @@ async function download() {
       status.textContent = 'Reload to check your sign-in and download permissions.';
       action.textContent = 'Reload';
       action.onclick = () => location.reload();
-    } else if (response.status === 429) {
+    } else if (response.status === 404 || response.status === 429) {
       status.textContent = response.error;
     } else {
       // A short transfer can finish or fail before the first status check.

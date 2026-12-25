@@ -185,13 +185,14 @@
 #profile [role=status]:empty {display:none}
 #profile [data-update=shorts] .icon {width:18px;height:18px}
 #upload-sections {
-  display:flex;gap:24px;border-bottom:1px solid #ffffff26;max-width:2200px;margin:auto;
+  display:flex;gap:16px;border-bottom:1px solid #ffffff26;max-width:2200px;margin:auto;
 }
 #upload-sections button {
-  font-size:16px;gap:6px;color:var(--muted);padding:10px 0;border-bottom:2px solid transparent;
+  font-size:16px;gap:6px;color:var(--muted);padding:10px 4px;border-bottom:2px solid transparent;
 }
 #upload-sections button:hover {color:var(--fg);border-color:var(--muted)}
 #upload-sections button[aria-pressed=true] {color:var(--fg);border-color:currentColor}
+#upload-sections button:focus-visible {outline-offset:-2px}
 #upload-sections .icon {width:18px;height:18px;color:var(--accent)}
 #upload-sections:not([hidden])+#channel-videos[hidden]+#grid {margin-top:20px}
 #channel-videos h2 {font-size:16px;padding-bottom:10px;border-bottom:1px solid #ffffff26}

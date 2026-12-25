@@ -33,10 +33,14 @@ export function channelVideos({ channel, channels, owner, sourceKey }, videos) {
 }
 
 // Keep the order of the active list, including a manual Watch later order.
-export function uploadSection(items, requested, { channel, canGetShorts, playlists }) {
+export function uploadSection(items, requested, { channel, canGetShorts, playlists, unlabeled }) {
   const hasShorts = items.some(item => item.is_short);
   if (playlists && requested === 'playlists') return { items:[], section:'playlists' };
-  if (!hasShorts && !canGetShorts) return playlists ? { items, section:'videos' } : { items };
+  if (unlabeled && requested === 'unlabeled') return { items:items.filter(item => item.unlabeled), section:'unlabeled' };
+  if (!hasShorts && !canGetShorts) {
+    if (playlists) return { items, section:'videos' };
+    return unlabeled ? { items, section:'all' } : { items };
+  }
   const onlyShorts = hasShorts && items.every(item => item.is_short);
   const fallback = channel ? (onlyShorts ? 'shorts' : 'videos') : 'all';
   const section = ['videos', 'shorts'].includes(requested) ? requested : fallback;
