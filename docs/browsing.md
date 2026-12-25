@@ -156,6 +156,17 @@ On YouTube channels, switch between **Videos** and **[Shorts](#shorts)**.
 Sort either list by **Latest**, **Popular** or **Oldest**. **Subscribe**
 adds the channel to your Subscriptions feed.
 
+On a YouTube channel or Nico user page, choose **Playlists → Get playlists**.
+MyTube saves the list and available covers. This includes public playlists
+the creator features on YouTube and public Nico mylists. On a merged page,
+**Update source** chooses which account to check.
+
+Choose **Import playlist** on a card to save its video list. **View full
+playlist** opens a list you already have. Use **Download all** on that
+playlist to save its videos. Refreshing the channel’s playlists leaves
+imported lists intact. Accounts without **Add videos** see only imported
+lists with downloaded videos.
+
 On **Subscriptions**, select the channel pictures or **Manage** at the top
 to see all your channels, including those without videos. Select a name to
 open the channel or **Unsubscribe** to remove it from your feed and stop

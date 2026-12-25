@@ -224,3 +224,13 @@
 #update-source {display:flex;align-items:center;gap:8px;max-width:100%;font-size:13px;color:var(--muted)}
 #update-source select {min-width:0;max-width:240px;flex:1;background:#242424;color:var(--fg);font:inherit;padding:8px;border:1px solid #555;border-radius:10px}
 #report-channel .icon {width:18px;height:18px}
+
+/* Channel playlists */
+#home:has(.playlist-grid) :is(.selection-controls,.selection-bar) {display:none}
+#grid.playlist-grid {margin-top:20px;overflow-wrap:anywhere}
+.playlist-grid h2 {font-size:16px;line-height:1.35}
+.playlist-grid :is(p,small) {color:var(--muted);margin-top:6px}
+.directory-message {grid-column:1/-1}
+#get-playlists .icon {width:18px;height:18px}
+#upload-sections {overflow-x:auto;scrollbar-width:thin}
+#upload-sections button {flex:none}

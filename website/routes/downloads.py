@@ -61,7 +61,7 @@ def update(channel_id=None, action="add"):
         channel_id = request.form.get("channel", "")
     elif action == "shorts":
         call("/channels/" + segment(channel_id))
-    elif action not in ("metadata", "videos"):
+    elif action not in ("metadata", "videos", "playlists"):
         abort(404)
     return submit("channel", channel=channel_id, action=action)
 
@@ -96,4 +96,46 @@ def availability():
 
 @jobs.get("/settings/queue")
 def queue():
-    return render_template("queue.html", rows=call("/queue")["items"])
+    snapshot = call("/queue")
+    rows = snapshot["items"]
+    running = sum(row["state"] == "running" for row in rows)
+    waiting = snapshot.get("waiting", sum(row["state"] == "queued" for row in rows))
+    for row in rows:
+        if row["state"] == "running":
+            row["details"], row["percent"] = progress_details(row.get("progress") or {})
+    template = "queue-rows.html" if request.args.get("rows") else "queue.html"
+    return render_template(template, rows=rows, waiting=waiting, running=running)
+
+
+def progress_details(progress):
+    parts = [progress.get("stage", "Starting…")]
+    percent = None
+    if "downloaded_bytes" in progress:
+        done = progress["downloaded_bytes"]
+        total = progress.get("total_bytes") or progress.get("total_bytes_estimate")
+        size = byte_size(done)
+        if total:
+            size += " of " + ("" if progress.get("total_bytes") else "≈") + byte_size(total)
+        parts.append(size)
+    else:
+        done, total = progress.get("completed"), progress.get("total")
+        if done is not None:
+            parts.append(f"{done:,} of {total:,}" if total else f"{done:,}")
+    if total and done is not None:
+        percent = min(100, done * 100 // total)
+        parts.insert(1, f"{percent}%")
+    if progress.get("speed"):
+        parts.append(byte_size(progress["speed"]) + "/s")
+    if progress.get("eta") is not None:
+        minutes, seconds = divmod(progress["eta"], 60)
+        hours, minutes = divmod(minutes, 60)
+        parts.append((f"{hours}h {minutes}m" if hours else f"{minutes}m {seconds}s" if minutes else f"{seconds}s")
+                     + " left")
+    return " · ".join(parts), percent
+
+
+def byte_size(value):
+    for unit in ("B", "KiB", "MiB", "GiB", "TiB"):
+        if value < 1024 or unit == "TiB":
+            return f"{value:,.1f} {unit}" if unit != "B" else f"{value} B"
+        value /= 1024

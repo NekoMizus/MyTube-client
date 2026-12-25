@@ -9,6 +9,7 @@ import { channelUrl } from './directory.js';
 import { directory } from './sidebar.js';
 import { subscriptionFeed } from './subscriptions.js';
 import { setupTabs } from './search-tabs.js';
+import { setupChannelPlaylists } from './channel-playlists.js';
 import { channelVideos, uploadSection } from './channel-videos.js';
 import { setupSelection } from './selection.js';
 import { setupLoadMore } from './pagination.js';
@@ -156,7 +157,10 @@ const select = $('#update-source select');
 const updateSource = () => activeSource || select?.value || channel;
 const getShorts = $('[data-update="shorts"]');
 const youtubeChannel = id => /^UC[\w-]{22}$/.test(id);
-const firstYouTube = profile?.layout === 'combined' && [...labels.keys()].find(youtubeChannel);
+const playlistSource = id => youtubeChannel(id) || /^nv:\d{1,18}$/.test(id);
+const combined = profile?.layout === 'combined' ? [...labels.keys()] : [];
+const firstYouTube = combined.find(youtubeChannel);
+const firstPlaylistSource = combined.find(playlistSource);
 let previousSource;
 const sectionsBar = $('#upload-sections');
 for (const control of sectionsBar.children) {
@@ -188,39 +192,48 @@ if (feed === 'channel' && profile) {
 }
 
 function selectUploads(grid, items) {
+  const playlists = !!profile?.channel_id && !!(firstPlaylistSource || playlistSource(updateSource()));
   const canGetShorts = getShorts && profile?.channel_id && (firstYouTube || youtubeChannel(updateSource()));
-  const result = uploadSection(items, requestedSection, { channel, canGetShorts });
+  $('[data-section="playlists"]').hidden = !playlists;
+  $('[data-section="shorts"]').hidden = !canGetShorts && !items.some(item => item.is_short);
+  const result = uploadSection(items, requestedSection, { channel, canGetShorts, playlists });
   const shorts = result.section === 'shorts';
+  const lists = result.section === 'playlists';
+  const eligible = lists ? playlistSource : youtubeChannel;
+  const first = lists ? firstPlaylistSource : shorts ? firstYouTube : null;
   sectionsBar.hidden = !result.section;
   for (const control of sectionsBar.children) {
     control.ariaPressed = String(control.dataset.section === result.section);
   }
-  // A combined page may default to Nico. Keep that choice for its Videos section.
-  if (select && firstYouTube) {
-    for (const option of select.options) option.disabled = shorts && !youtubeChannel(option.value);
-    if (shorts && !youtubeChannel(select.value)) {
-      previousSource = select.value;
-      select.value = firstYouTube;
-    } else if (!shorts && previousSource) {
+  // Restore the original source after a section with limited provider support.
+  if (select && combined.length) {
+    for (const option of select.options) option.disabled = !!first && !eligible(option.value);
+    if (first && !eligible(select.value)) {
+      previousSource ??= select.value;
+      select.value = first;
+    } else if (previousSource && (!first || eligible(previousSource))) {
       select.value = previousSource;
       previousSource = null;
     }
   }
   if (getShorts && profile?.channel_id) {
     getShorts.hidden = !shorts || !canGetShorts;
-    $('[data-update="videos"]').hidden = !getShorts.hidden;
+    $('[data-update="videos"]').hidden = lists || !getShorts.hidden;
   }
   $('#channel-videos').hidden = !profile || !result.items.length;
   $('#channel-videos h2').hidden = !!result.section;
   grid.classList.toggle('shorts-grid', shorts);
-  if (!activeSource) grid.ariaLabel = shorts ? 'Shorts' : 'Videos';
+  grid.classList.toggle('playlist-grid', lists);
+  if (!activeSource) grid.ariaLabel = lists ? 'Playlists' : shorts ? 'Shorts' : 'Videos';
   $('#show-more').textContent = shorts ? 'Show more Shorts' : 'Show more videos';
+  showPlaylists?.(lists ? activeSource || null : undefined);
   return result;
 }
 
 const filters = $('#filters');
 const infinite = feedSettings.infinite_scroll;
 const setNextPage = setupLoadMore($('#show-more'), infinite);
+const showPlaylists = profile?.channel_id ? setupChannelPlaylists(channel, updateSource, setNextPage) : null;
 const presets = ['All', 'Recently uploaded', 'Most viewed', 'Unwatched'];
 const topics = new Set(videos.map(item => item.topic).filter(name => name && !presets.includes(name)));
 const choices = ['All', ...topics, ...presets.slice(1)];
@@ -370,6 +383,10 @@ function render() {
   if (feed === 'home') renderHome(grid, recent, saved);
   else {
     const result = selectUploads(grid, items);
+    if (result.section === 'playlists') {
+      $('#no-results').hidden = true;
+      return;
+    }
     items = result.items;
     if (result.section === 'shorts') {
       emptyTitle = 'No Shorts here yet';

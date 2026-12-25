@@ -3,6 +3,7 @@
 {% block head %}
   <link rel="stylesheet" href="/static/home.css">
   <link rel="stylesheet" href="/static/selection.css">
+  {% if request.args.get("channel") %}<link rel="stylesheet" href="/static/playlists.css">{% endif %}
   <link rel="stylesheet" href="/static/home-blocks.css">
   <script id="home-data" type="application/json">{{ data|tojson }}</script>
   <script type="module" src="/static/home.js"></script>
@@ -54,6 +55,7 @@
       <button class="pill" data-update="metadata">Update metadata</button>
       <button class="pill" data-update="videos">Update video list</button>
       <button class="pill" data-update="shorts" hidden>{{ icon("download") }}Get Shorts</button>
+      <button class="pill" id="get-playlists" hidden>{{ icon("download") }}Get playlists</button>
       {% endif %}
       <div class="selection-controls">
         {% if g.admin %}<button id="channel-storage" class="pill" hidden>{{ icon("storage") }}Set storage</button>{% endif %}
@@ -61,12 +63,14 @@
       <button id="report-channel" class="pill" hidden>{{ icon("duplicates") }}Report as duplicate</button>
     </div>
     <p role="status"></p>
+    <p id="playlist-status" role="status" hidden></p>
   </section>
   <div id="channel-tabs" role="tablist" aria-label="Channel sources" hidden></div>
-  <div id="upload-sections" role="group" aria-label="Video type" hidden>
+  <div id="upload-sections" role="group" aria-label="Content type" hidden>
     <button data-section="all">All</button>
     <button data-section="videos">Videos</button>
     <button data-section="shorts">{{ icon("shorts") }}Shorts</button>
+    <button data-section="playlists" hidden>Playlists</button>
   </div>
   <div id="channel-videos" hidden>
     <h2>Videos</h2>

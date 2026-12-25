@@ -10,6 +10,7 @@ from unittest.mock import Mock, patch
 import requests
 
 from website.app import create_app, signing_key
+from website.routes.downloads import progress_details
 
 SERVER = "https://library.example"
 TOKEN = "ms_" + "a" * 43
@@ -27,6 +28,14 @@ class WebsiteTest(unittest.TestCase):
         self.client = self.app.test_client()
         with self.client.session_transaction() as cookie:
             cookie.update(sid=TOKEN, csrf=CSRF["X-CSRF-Token"])
+
+    def test_queue_distinguishes_unknown_and_estimated_totals(self):
+        transfer = {"stage": "Downloading video", "downloaded_bytes": 1536}
+        self.assertEqual(progress_details(transfer), ("Downloading video · 1.5 KiB", None))
+        self.assertEqual(progress_details(dict(transfer, total_bytes_estimate=3072, eta=90)),
+                         ("Downloading video · 50% · 1.5 KiB of ≈3.0 KiB · 1m 30s left", 50))
+        self.assertEqual(progress_details({"stage": "Saving thumbnails", "completed": 0, "total": 5}),
+                         ("Saving thumbnails · 0% · 0 of 5", 0))
 
     def test_configuration_accepts_origins_and_versioned_urls_only(self):
         for url in ("http://127.0.0.1:5001", "http://[::1]:8000", "http://localhost", SERVER):

@@ -58,3 +58,11 @@ test('Library feeds keep their original order and only offer a split when Shorts
   assert.deepEqual(uploadSection(items, 'shorts', {}).items, [items[1]]);
   assert.deepEqual(uploadSection(videos, 'shorts', {}), {items:videos});
 });
+
+test('Playlists are separate from uploads even before any videos are listed', () => {
+  const options = {channel:'studio', playlists:true};
+  assert.deepEqual(uploadSection([], 'playlists', options), {items:[], section:'playlists'});
+  assert.deepEqual(uploadSection(videos, 'playlists', options), {items:[], section:'playlists'});
+  assert.deepEqual(uploadSection(videos, null, options), {items:videos, section:'videos'});
+  assert.deepEqual(uploadSection(videos, 'playlists', {channel:'other'}), {items:videos});
+});

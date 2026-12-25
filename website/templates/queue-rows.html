@@ -1,0 +1,22 @@
+{% set labels = {"watch": "Video", "channel_playlists": "Channel playlists", "youniverse": "YouNiverse",
+                 "dub": "Dubbed audio", "storage": "Set storage"} %}
+{% set actions = {"videos": "Video list", "metadata": "Metadata", "discover": "Import", "add": "Import"} %}
+<div id="queue" data-user="{{ g.user.id }}" data-active="{{ running + waiting }}">
+  <p>{{ running }} running · {{ waiting }} queued · Times in UTC</p>
+  {% for row in rows %}
+  <div class="row" data-state="{{ row.state }}">
+    <div>
+      <strong>#{{ row.id }} · {{ labels.get(row.kind, row.kind|capitalize) }}{% if row.action in actions %} · {{ actions[row.action] }}{% endif %}{% if row.language %} · {{ row.language }}{% endif %}</strong>
+      {% if row.title %}<div class="job-title">{{ row.title }}</div>{% endif %}
+      {% if row.target %}<small>{{ row.target }}</small>{% endif %}
+      {% if row.state == 'running' %}
+      <progress max="100" aria-label="Job {{ row.id }} progress"{% if row.percent is not none %} value="{{ row.percent }}"{% endif %}></progress>
+      <small class="job-progress">{{ row.details }}</small>
+      {% elif row.error %}<small class="danger">{{ row.error }}</small>{% endif %}
+      <small>{{ row.created }} · {{ row.username or "Shared request" }}</small>
+    </div>
+    <span class="status {{ 'danger' if row.state == 'failed' else 'allowed' if row.state == 'done' }}">{{ row.state|capitalize }}{% if row.status and row.status >= 400 %} · {{ row.status }}{% endif %}</span>
+  </div>
+  {% else %}<section><p>No downloads yet.</p></section>{% endfor %}
+  {% if rows|length == 100 %}<p>Showing up to 100 requests, active jobs first.</p>{% endif %}
+</div>
