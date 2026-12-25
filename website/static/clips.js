@@ -23,18 +23,18 @@ export function setupClipEditor(video, segment) {
   const panel = $('#clip-editor');
   const form = panel.querySelector('form');
   const name = form.elements.name;
-  const preview = form.querySelector('[type=button]');
+  const preview = form.querySelector('.range-actions [type=button]');
   const error = form.querySelector('[role=alert]');
   const closeButton = panel.querySelector('.circle');
   let editor, original, previewRange;
 
   function close() {
     panel.hidden = true;
-    if (previewRange && segment.range === previewRange) {
+    if (previewRange !== undefined && segment.range === previewRange) {
       if (original) segment.set(original.start, original.end);
       else segment.clear();
     }
-    previewRange = null;
+    previewRange = undefined;
     $('#clip').focus({preventScroll:true});
   }
   closeButton.onclick = close;
@@ -50,12 +50,21 @@ export function setupClipEditor(video, segment) {
     const start = Math.max(0, Math.min(video.currentTime, video.duration - 1));
     original = segment.range;
     editor?.fields.remove();
-    editor = rangeEditor(video, original || {start, end:Math.min(video.duration, start + 30)});
-    form.querySelector('label').after(editor.fields);
+    const initial = original || {start, end:Math.min(video.duration, start + 30)};
+    editor = rangeEditor(video, initial, () => {
+      video.pause();
+      // Stop the preview so playback can continue beyond its boundaries.
+      if (previewRange && segment.range === previewRange) {
+        segment.clear();
+        previewRange = null;
+      }
+    });
+    form.prepend(editor.fields);
     name.value = error.textContent = '';
     panel.hidden = false;
-    panel.scrollIntoView({block:'nearest'});
-    name.focus({preventScroll:true});
+    video.scrollIntoView({block:'nearest'});
+    editor.fields.scrollIntoView({block:'nearest'});
+    editor.fields.querySelector('button').focus({preventScroll:true});
   };
   preview.onclick = () => {
     const range = editor.read();

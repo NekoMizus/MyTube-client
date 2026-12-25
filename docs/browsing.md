@@ -327,8 +327,10 @@ times or use the current position, then select **Loop section**. You can also
 press **[** at the start and **]** at the end. Press `\` or click the
 time range above the timeline to return to the regular playback mode.
 
-Select **Clip** below a video to save a named segment. Start with the
-current A–B loop or enter your own times, then choose **Preview** or
+Select **Clip** below a video to save a named segment. Select **Pick start**,
+move the video to the desired time, then select **Set start**. Repeat for
+the end. You can also enter times or use the current A–B loop. Enter a
+name and choose **Preview** or
 **Save clip**. Copy the link to share it with another signed-in viewer
 with library access. The clip repeats until you choose **Watch full video**.
 **Your clips** lists your saved segments. Deleting a clip disables its
