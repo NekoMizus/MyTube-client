@@ -23,6 +23,7 @@
       {% if playback_items %}
       <a class="pill white" id="play-all" href="{{ playback_items[0].url }}&amp;play=1">{{ icon("play") }}{{ "Play my order" if shared else "Play all" }}</a>
       {% endif %}
+      {% if g.admin %}<div class="list-actions"><button class="pill" id="playlist-storage">{{ icon("storage") }}Set storage</button></div>{% endif %}
       {% if playlist.description %}<p class="prose">{{ playlist.description }}</p>{% endif %}
       {% if editable %}
       <details class="edit-list">

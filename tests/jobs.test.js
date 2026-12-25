@@ -3,7 +3,21 @@ import test from 'node:test';
 
 globalThis.document = {body:{dataset:{user:'2', csrf:'session proof'}}};
 globalThis.BroadcastChannel = undefined;
-const {downloadJob} = await import('../website/static/jobs.js');
+const {downloadJob, runJob} = await import('../website/static/jobs.js');
+
+test('Send the storage label ID to the selected playlist and poll the shared queue', async t => {
+  const path = '/admin/storage/playlist/ytPL1';
+  const requests = [];
+  t.mock.method(globalThis, 'fetch', (url, options) => {
+    requests.push([url, options.method, options.body]);
+    return options.method === 'POST'
+      ? Response.json({id:17}, {status:202, headers:{'Retry-After':'0.001'}})
+      : Response.json({state:'done', result:{processed:3}});
+  });
+  const job = await runJob(path, {id:1});
+  assert.equal(job.result.processed, 3);
+  assert.deepEqual(requests, [['/api/v1' + path, 'POST', '{"id":1}'], ['/api/v1/jobs/17', 'GET', undefined]]);
+});
 
 test('Poll a queued download with the API session header until its terminal state', async t => {
   const requests = [];

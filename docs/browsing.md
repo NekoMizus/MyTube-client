@@ -8,6 +8,10 @@ only metadata and related suggestions. Each video appears once. Opening a
 suggestion starts the normal download on the watch page. **Downloads** lists
 only videos with a local media file.
 
+Admins can choose **⋯ → Set storage** on a video or **Set storage** on a
+channel or playlist page. Select a [storage label](https://github.com/NekoMizus/MyTube/blob/main/docs/downloads.md#set-storage-for-specific-videos)
+to move existing files and choose where the selected videos download.
+
 By default, a cloud with a down arrow in the top left of a thumbnail means
 MyTube will download the video when you open it. A clock means queued, a
 spinning ring means downloading and a red warning means the last attempt

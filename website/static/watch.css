@@ -225,6 +225,9 @@ dialog::backdrop {background:#0009}
 .panel-head h2 {font-size:18px;font-weight:500}
 #dialog-body {margin-top:16px;overflow-wrap:anywhere}
 #dialog-body .menu-item {border-radius:10px}
+.storage-form {display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+.storage-form select {display:block;width:100%;margin-top:6px;background:var(--bg);color:inherit;border:1px solid #666;border-radius:10px;padding:10px;font:inherit;font-size:16px}
+.storage-form button {justify-self:end}
 #dialog-body input[type=url],.watch-form input {min-width:0;flex:1;background:var(--bg);border:1px solid #444;border-radius:8px;padding:10px 12px}
 .watch-form label {display:block;margin-bottom:12px}
 .copy-row {display:flex;align-items:center;gap:12px;margin-bottom:14px}

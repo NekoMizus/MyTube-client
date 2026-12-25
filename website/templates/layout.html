@@ -19,6 +19,7 @@
       {% if g.user %}data-user="{{ g.user.id }}"{% endif %}
       {% if g.user and g.user.sync_generation %}data-sync="{{ g.user.sync_generation }}"{% endif %}
       {% if g.user and g.user.sync_generation and "comments" in g.permissions %}data-sync-comments{% endif %}
+      {% if g.admin %}data-admin{% endif %}
       data-csrf="{{ csrf_token() }}">
 {% if g.user %}
 <header>

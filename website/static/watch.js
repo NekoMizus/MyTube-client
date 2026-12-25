@@ -1,3 +1,4 @@
+import { storageMenu } from './set-storage.js';
 import { hasHidden, hideOptions, suggestions } from './discovery.js';
 import { addScore } from './score.js';
 import { addAvailability } from './availability.js';
@@ -49,6 +50,7 @@ $('#share').onclick = () => data.clip ? share(data.clip) : share(info, info.loca
 $('#more').onclick = () => {
   const options = [menuItem('save',saved.includes(info.id) ? 'Remove from Watch later' : 'Save to Watch later',() => save(info)),
     menuItem('save','Save to playlist',() => addToPlaylist(info))];
+  options.push(...storageMenu(info));
   if (info.is_short) options.push(menuItem('shorts','Watch as Short',videoLink(info)));
   if (info.local) {
     const download = menuItem('download','Download',data.sources[0].url);
@@ -172,7 +174,7 @@ function recommendation(item, refresh) {
   const actions = button('More options for ' + item.title,() => {
     menu(actions,menuItem('save',saved.includes(item.id) ? 'Remove from Watch later' : 'Save to Watch later',() => save(item)),
       menuItem('save','Save to playlist',() => addToPlaylist(item)), menuItem('share','Share',() => share({url:videoLink(item)})),
-      ...hideOptions(item, refresh));
+      ...storageMenu(item), ...hideOptions(item, refresh));
   },'circle',icon('more','vertical'));
   return el('article','recommendation',link,actions);
 }

@@ -54,6 +54,7 @@
       <button class="pill" data-update="videos">Update video list</button>
       <button class="pill" data-update="shorts" hidden>{{ icon("download") }}Get Shorts</button>
       {% endif %}
+      {% if g.admin %}<button id="channel-storage" class="pill" hidden>{{ icon("storage") }}Set storage</button>{% endif %}
       <button id="report-channel" class="pill" hidden>{{ icon("duplicates") }}Report as duplicate</button>
     </div>
     <p role="status"></p>

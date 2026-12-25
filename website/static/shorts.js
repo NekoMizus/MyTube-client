@@ -1,3 +1,4 @@
+import { storageMenu } from './set-storage.js';
 import { api } from './client.js';
 import { $, data, feedSettings, button, clamp, clock, compact, el, icon, menu, menuItem, modal,
   closeMenu, storage, storagePrefix, toast, watchHistory } from './ui.js';
@@ -242,6 +243,7 @@ function showMore() {
   const actions = [
     menuItem('play', 'Watch as video', item.url + '&play=1&t=' + Math.floor(video.currentTime)),
     menuItem('save', 'Save to playlist', () => addToPlaylist(item)),
+    ...storageMenu(item),
     menuItem('next', (advance ? 'Turn off' : 'Turn on') + ' auto-scroll', () => {
       advance = !advance;
       video.loop = !advance || next.disabled;

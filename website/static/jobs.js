@@ -5,8 +5,12 @@ export const watchQueue = typeof BroadcastChannel === 'undefined' ? null :
   new BroadcastChannel('mytube:downloads:' + document.body.dataset.user);
 
 // A 202 starts a job. Polling returns 200 even while the job is active or if it failed.
-export async function downloadJob(task, {waiting, signal} = {}) {
-  let response = await api('/downloads', {method:'POST', json:task, signal});
+export function downloadJob(task, options) {
+  return runJob('/downloads', task, options);
+}
+
+export async function runJob(path, task, {waiting, signal} = {}) {
+  let response = await api(path, {method:'POST', json:task, signal});
   let job = await response.json();
   if (response.status === 202 && task.kind === 'video') watchQueue?.postMessage('queued');
   while (response.ok && (response.status === 202 || ['queued', 'running'].includes(job.state))) {

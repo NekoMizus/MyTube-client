@@ -1,3 +1,4 @@
+import { setStorage } from './set-storage.js';
 import { api, submitWithApi } from './client.js';
 import { $, data, toast } from './ui.js';
 import { downloadJob } from './jobs.js';
@@ -25,6 +26,9 @@ $('#open-list')?.addEventListener('submit', event => {
 });
 
 const list = $('#playlist');
+$('#playlist-storage')?.addEventListener('click', () => {
+  setStorage('playlist', list.dataset.id, list.querySelector('h1').textContent);
+});
 const controls = document.querySelectorAll('[data-update]');
 async function update(control) {
   const status = list.querySelector('.list-info [role=status], .list-import [role=status]');

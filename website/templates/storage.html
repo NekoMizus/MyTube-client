@@ -31,7 +31,7 @@
   <form method="post" class="row" data-storage>
     {{ csrf() }}
     <input type="hidden" name="id" value="{{ location.id }}">
-    <div><strong>{{ location.label }}</strong><p>{{ location.path }} · {{ location.total }} folders</p></div>
+    <div><strong>{{ location.label }}</strong><p>{{ location.path }} · {{ location.total }} {{ "video" if location.total == 1 else "videos" }} assigned</p></div>
     {% if not location.total and location.id not in rules.values() %}
     <button class="pill danger" name="action" value="remove">Remove</button>
     {% endif %}

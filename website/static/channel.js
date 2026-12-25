@@ -1,3 +1,4 @@
+import { setStorage } from './set-storage.js';
 import { downloadJob } from './jobs.js';
 import { hasBell, setBell } from './notifications.js';
 import { $, button, compact, data, el, icon, modal, storage, storagePrefix, toast, mergedChannel } from './ui.js';
@@ -189,6 +190,11 @@ export function showProfile(item, photo, total, updateSource) {
   }
   setupSubscription(item);
   if (data.channels.some(c => c.channel_id === item.channel_id)) {
+    const storageButton = $('#channel-storage');
+    if (storageButton) {
+      storageButton.hidden = false;
+      storageButton.onclick = () => setStorage('channel', item.channel_id, item.channel);
+    }
     $('#report-channel').hidden = false;
     $('#report-channel').onclick = () => reportChannel(item);
   }

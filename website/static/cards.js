@@ -1,3 +1,4 @@
+import { storageMenu } from './set-storage.js';
 import { addScore } from './score.js';
 import { addAvailability } from './availability.js';
 import { attachVideoLink } from './score-navigation.js';
@@ -79,6 +80,7 @@ export function videoCard(item, saved, feed, render, sourceLabel) {
   const actions = button('More options for ' + item.title, () => {
     const options = [menuItem('clock',saveLabel(),save),
       menuItem('save','Save to playlist',() => addToPlaylist(item)), menuItem('share','Share',() => share({...item,url}))];
+    options.push(...storageMenu(item));
     if (item.is_short) options.push(menuItem('play','Watch as video',item.url + '&play=1'));
     if (feed === 'home') {
       options.push(...hideOptions(item, render));
