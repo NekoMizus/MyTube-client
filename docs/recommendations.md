@@ -8,8 +8,15 @@ This works even when the video has no saved related list. Watch shows
 
 Watch compares each suggestion with the current video. It can use public
 counts such as total likes. Your watch history, likes, subscriptions,
-playback positions and telemetry only affect Home scores. **Next** and
-autoplay use the top suggestion unless a playlist supplies the queue.
+playback positions and telemetry only affect Home scores.
+
+Watch keeps the highest-scoring suggestion first and shuffles the rest
+using Home’s [shuffle settings](#home-pages). **Shuffle all** still keeps
+the top match in place. Topic filters keep the same order. **Next** and
+autoplay use the top match unless a playlist supplies the next video.
+
+With **Add videos**, starting playback [queues all missing recommendations](https://github.com/NekoMizus/MyTube/blob/main/docs/downloads.md#watch-downloads),
+including later pages. The next video takes priority.
 
 ## Home blocks
 

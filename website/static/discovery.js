@@ -1,6 +1,6 @@
 import { api } from './client.js';
 import { feedSettings as settings, menuItem, storage, toast, watchHistory } from './ui.js';
-import { creatorKey, explainHome, rankedHomePages, rank } from './ranking.js';
+import { creatorKey, explainHome, rankedHomePages, watchOrder } from './ranking.js';
 import { isSubscribed } from './channel.js';
 import { channelKey } from './directory.js';
 
@@ -76,10 +76,8 @@ function viewerState(items) {
   return state;
 }
 
-export function suggestions(candidates, current = null) {
-  const items = candidates.filter(visible);
-  const state = current || settings.weights.random ? {} : viewerState(items);
-  return rank(items, settings.weights, {...state, scores, explanations}, current);
+export function suggestions(candidates, current) {
+  return watchOrder(candidates.filter(visible), settings.weights, {scores, explanations}, current);
 }
 
 // A direct visit has no incoming score. Diversity needs the other Home ranks too.

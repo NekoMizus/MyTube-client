@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { createScorer, explainHome, homePages, rank, rankedHomePages, scoreBreakdown, shuffle } from '../website/static/ranking.js';
+import { createScorer, explainHome, homePages, rank, rankedHomePages, scoreBreakdown, shuffle, watchOrder } from '../website/static/ranking.js';
 
 const now = 1700000000;
 const reference = {id:'first', title:'The art of cooking', tags:['Food'], channel_id:'cook', duration:300,
@@ -141,6 +141,19 @@ test('Watch uses only the current video, even with Home shuffle and likes enable
   assert.deepEqual(items, [alt, next]);
   assert.deepEqual(shuffle(items, () => 0), [next, alt]);
   assert.deepEqual(rank(items, settings, state).sort((a,b) => a.id.localeCompare(b.id)), items);
+});
+
+test('Watch pins the highest score and shuffles only the remaining groups, preserving score positions', () => {
+  const items = Array.from({length:6}, (_, i) => ({id:String(i), view_count:i}));
+  const explanations = new WeakMap();
+  const order = weights => watchOrder(items, {views:1, ...weights}, {explanations}, reference, () => 0)
+    .map(item => item.id).join('');
+  assert.equal(order({shuffle_count:2}), '534120');
+  assert.equal(explanations.get(items[4])(items[4]).position, 2);
+  assert.equal(order({shuffle_count:1}), '543210');
+  assert.equal(order({random:1, shuffle_count:1}), '532104');
+  assert.deepEqual(watchOrder([], {random:1}, {}, reference), []);
+  assert.deepEqual(watchOrder([other], {}, {}, reference), [other]);
 });
 
 test('Home shuffles each ranked group once, only when its first page is reached', () => {

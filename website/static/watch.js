@@ -1,7 +1,7 @@
 import { storageMenu } from './set-storage.js';
 import { hasHidden, hideOptions, suggestions } from './discovery.js';
 import { addScore } from './score.js';
-import { addAvailability } from './availability.js';
+import { addAvailability, refresh as refreshAvailability } from './availability.js';
 import { attachVideoLink } from './score-navigation.js';
 import { setupScoreDetails } from './score-details.js';
 import { $, data, feedSettings, info, el, icon, button, clock, compact, ago, menuItem, menu, modal, storage, storagePrefix, shortcuts } from './ui.js';
@@ -16,7 +16,7 @@ import { renderChannels } from './sidebar.js';
 import { creatorKey } from './ranking.js';
 import { prose, renderComments, setupComments } from './comments.js';
 import { track } from './telemetry.js';
-import { downloadJob } from './jobs.js';
+import { downloadJob, recommendationQueue } from './jobs.js';
 import { reportDuplicate } from './duplicates.js';
 import { renderMetadata } from './source-metadata.js';
 import { setupLoadMore } from './pagination.js';
@@ -185,15 +185,36 @@ const setNextPage = setupLoadMore(more, feedSettings.infinite_scroll);
 const byChannel = () => 'From ' + info.channel;
 const sameChannel = item => !info.unknown_channel && creatorKey(item) === creatorKey(info);
 let topic = 'All';
+let related, upNext, downloads;
+async function queueRecommendations() {
+  try {
+    await downloads.update(related, upNext);
+  } catch { /* A stopped or unavailable queue must leave playback usable. */ }
+}
+if ($('#create')) {
+  video.addEventListener('playing', () => {
+    downloads = recommendationQueue(info.id, refreshAvailability);
+    queueRecommendations();
+  }, {once:true});
+  window.addEventListener('pagehide', () => downloads?.stop());
+  window.addEventListener('pageshow', event => {
+    if (event.persisted && downloads) queueRecommendations();
+  });
+}
+function rankRecommendations(initial) {
+  related = suggestions(data.related, info);
+  upNext = data.playlist ? data.playlist.items[data.playlist.index + 1] : related[0];
+  setNext(upNext);
+  if (downloads) queueRecommendations();
+  recommendations(initial);
+}
 function recommendations(initial = 50) {
-  const items = suggestions(data.related, info);
-  setNext(data.playlist ? data.playlist.items[data.playlist.index + 1] : items[0]);
-  const results = items.filter(v => topic === 'All' || v.topic === topic ||
+  const results = related.filter(v => topic === 'All' || v.topic === topic ||
     (topic === byChannel() && sameChannel(v)) || (topic === 'Downloads' && v.local));
   const container = $('#recommendations');
   container.replaceChildren(more);
   let shown = 0;
-  const refresh = () => recommendations(shown);
+  const refresh = () => rankRecommendations(shown);
   function showBatch(manual, size = 50) {
     const batch = results.slice(shown, shown + size).map(item => recommendation(item, refresh));
     more.before(...batch);
@@ -222,7 +243,7 @@ function renderRelated() {
     }));
   }
   $('#topics').hidden = !data.related.length;
-  recommendations();
+  rankRecommendations();
 }
 renderRelated();
 setupTopicScroll(filters);

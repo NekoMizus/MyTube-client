@@ -28,18 +28,20 @@ export async function runJob(path, task, {waiting, signal} = {}) {
   };
 }
 
-// Each response commits a prefix. Send the remaining IDs only while the dialog is open.
-export async function queueVideos(ids, progress, signal) {
+// Each response commits a prefix. Only the original first ID can be Up next.
+export async function queueVideos(ids, progress, signal, mode) {
   let processed = 0;
   while (processed < ids.length) {
     signal.throwIfAborted();
     const batch = ids.slice(processed, processed + 250);
-    const response = await api('/downloads/batch', {method:'POST', json:{video_ids:batch}, signal});
+    const response = await api('/downloads/batch', {method:'POST', json:{video_ids:batch, mode}, signal});
     const result = await response.json();
+    signal.throwIfAborted();
     if (!response.ok) throw new Error(result.error?.message || 'Couldn’t queue these videos.');
     if (!Number.isInteger(result.processed) || result.processed < 0 || result.processed > batch.length ||
         (result.processed < batch.length && !result.message)) throw new Error('Invalid queue response.');
     processed += result.processed;
+    if (processed && mode === 'up_next') mode = 'background';
     if (result.queued || result.joined) watchQueue?.postMessage('queued');
     progress(processed, result);
     if (!result.retry_after) {
@@ -56,4 +58,33 @@ export async function queueVideos(ids, progress, signal) {
       signal.addEventListener('abort', finish, {once:true});
     });
   }
+}
+
+// Metadata and exclusions can change the list after playback has started.
+export function recommendationQueue(currentId, refresh) {
+  const submitted = new Set([currentId]);
+  let controller, previousNext;
+  function stop() {
+    controller?.abort();
+  }
+  function update(items, next) {
+    stop();
+    const upcoming = next && !next.local && next.id !== currentId ? next.id : null;
+    const ids = new Set();
+    if (upcoming && upcoming !== previousNext) ids.add(upcoming);
+    for (const item of items) {
+      if (!item.local && !submitted.has(item.id)) ids.add(item.id);
+    }
+    if (!ids.size) return;
+    const pending = [...ids];
+    const mode = pending[0] === upcoming ? 'up_next' : 'background';
+    controller = new AbortController();
+    let accepted = 0;
+    return queueVideos(pending, (processed, result) => {
+      while (accepted < processed) submitted.add(pending[accepted++]);
+      if (processed && mode === 'up_next') previousNext = upcoming;
+      if (result.queued || result.joined) refresh();
+    }, controller.signal, mode);
+  }
+  return {update, stop};
 }

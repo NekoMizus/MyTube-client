@@ -451,7 +451,7 @@ function onEnd() {
   let seconds = 5;
   const notice = el('div');
   const tick = () => {
-    notice.textContent = (target.local ? 'Up next' : 'Downloading next video') + ' in ' + seconds + '…';
+    notice.textContent = 'Up next in ' + seconds + '…';
     if (seconds-- <= 0) {
       clearInterval(countdown);
       goTo(target);

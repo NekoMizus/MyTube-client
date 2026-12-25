@@ -3,7 +3,7 @@ import test from 'node:test';
 
 globalThis.document = {body:{dataset:{user:'2', csrf:'session proof'}}};
 globalThis.BroadcastChannel = undefined;
-const {downloadJob, runJob, queueVideos} = await import('../website/static/jobs.js');
+const {downloadJob, runJob, queueVideos, recommendationQueue} = await import('../website/static/jobs.js');
 
 test('Send the storage label ID to the selected playlist and poll the shared queue', async t => {
   const path = '/admin/storage/playlist/ytPL1';
@@ -89,4 +89,52 @@ test('Closing the dialog during a queue wait stops further batches', async t => 
   const task = queueVideos(['nv:sm9'], () => queueMicrotask(() => controller.abort()), controller.signal);
   await assert.rejects(task, {name:'AbortError'});
   assert.equal(fetch.mock.callCount(), 1);
+});
+
+test('Watch submits the full list once, keeping only the playback target at normal priority', async t => {
+  const items = Array.from({length:260}, (_, i) => ({id:'nv:sm' + (i + 1)}));
+  const sent = [];
+  t.mock.method(globalThis, 'fetch', (url, options) => {
+    const body = JSON.parse(options.body);
+    sent.push(body);
+    const processed = sent.length === 1 ? 5 : body.video_ids.length;
+    const wait = sent.length === 1 ? {message:'Wait', retry_after:0.001} : {};
+    return Response.json({processed, queued:processed, ...wait});
+  });
+  const refresh = t.mock.fn();
+  const queue = recommendationQueue('current', refresh);
+  const next = items.at(-1);
+  const list = [{id:'current'}, ...items, {id:'cached', local:true}, next];
+  await queue.update(list, next);
+  await queue.update(list, next);
+  const ids = [next.id, ...items.slice(0, -1).map(item => item.id)];
+  assert.deepEqual(sent, [
+    {mode:'up_next', video_ids:ids.slice(0, 250)},
+    {mode:'background', video_ids:ids.slice(5, 255)},
+    {mode:'background', video_ids:ids.slice(255)}
+  ]);
+  assert.equal(refresh.mock.callCount(), 3);
+  // A metadata update can promote a queued suggestion and introduce new videos.
+  await queue.update([...list, {id:'new'}], items[0]);
+  assert.deepEqual(sent[3], {mode:'up_next', video_ids:[items[0].id, 'new']});
+  await queue.update([{id:'another'}], {id:'cached', local:true});
+  assert.deepEqual(sent[4], {mode:'background', video_ids:['another']});
+});
+
+test('Returning to Watch resumes only the unsubmitted videos after a queue wait', async t => {
+  const sent = [];
+  t.mock.method(globalThis, 'fetch', (url, options) => {
+    sent.push(JSON.parse(options.body));
+    return Response.json(sent.length === 1
+      ? {processed:1, joined:1, retry_after:60, message:'Wait'}
+      : {processed:1, queued:1});
+  });
+  const queue = recommendationQueue('current', () => queueMicrotask(queue.stop));
+  const items = [{id:'next'}, {id:'other'}];
+  await assert.rejects(queue.update(items, items[0]), {name:'AbortError'});
+  await queue.update(items, items[0]);
+  assert.deepEqual(sent, [
+    {mode:'up_next', video_ids:['next', 'other']},
+    {mode:'background', video_ids:['other']}
+  ]);
 });

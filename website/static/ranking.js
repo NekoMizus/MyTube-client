@@ -272,6 +272,16 @@ export function rank(items, weights, state, current = null, now = Date.now() / 1
   return ranked;
 }
 
+export function watchOrder(items, weights, state, current, random = Math.random) {
+  // Explanations retain the score order even when the cards move.
+  const ordered = rank(items, weights, state, current).slice();
+  const size = weights.random ? ordered.length : weights.shuffle_count || 1;
+  for (let start = 1; start < ordered.length; start += size) {
+    shuffleRange(ordered, start, Math.min(start + size, ordered.length), random);
+  }
+  return ordered;
+}
+
 // A direct visit only needs groups through the one containing this video.
 export function explainHome(items, item, weights, state) {
   if (!usesDiversity(weights)) return createScorer(items, weights, state).explain(item);
