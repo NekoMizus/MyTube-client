@@ -15,8 +15,8 @@ using Home’s [shuffle settings](#home-pages). **Shuffle all** still keeps
 the top match in place. Topic filters keep the same order. **Next** and
 autoplay use the top match unless a playlist supplies the next video.
 
-With **Add videos**, starting playback [queues all missing recommendations](https://github.com/NekoMizus/MyTube/blob/main/docs/downloads.md#watch-downloads),
-including later pages. The next video takes priority.
+With **Add videos**, starting playback [queues missing videos](https://github.com/NekoMizus/MyTube/blob/main/docs/downloads.md#watch-downloads)
+from the first 50 recommendations only. The next video takes priority.
 
 ## Home blocks
 

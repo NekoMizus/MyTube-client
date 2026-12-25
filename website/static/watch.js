@@ -16,7 +16,7 @@ import { renderChannels } from './sidebar.js';
 import { creatorKey } from './ranking.js';
 import { prose, renderComments, setupComments } from './comments.js';
 import { track } from './telemetry.js';
-import { downloadJob, recommendationQueue } from './jobs.js';
+import { downloadJob, recommendationQueue, watchPageSize } from './jobs.js';
 import { reportDuplicate } from './duplicates.js';
 import { renderMetadata } from './source-metadata.js';
 import { setupLoadMore } from './pagination.js';
@@ -208,14 +208,14 @@ function rankRecommendations(initial) {
   if (downloads) queueRecommendations();
   recommendations(initial);
 }
-function recommendations(initial = 50) {
+function recommendations(initial = watchPageSize) {
   const results = related.filter(v => topic === 'All' || v.topic === topic ||
     (topic === byChannel() && sameChannel(v)) || (topic === 'Downloads' && v.local));
   const container = $('#recommendations');
   container.replaceChildren(more);
   let shown = 0;
   const refresh = () => rankRecommendations(shown);
-  function showBatch(manual, size = 50) {
+  function showBatch(manual, size = watchPageSize) {
     const batch = results.slice(shown, shown + size).map(item => recommendation(item, refresh));
     more.before(...batch);
     if (manual) batch[0].querySelector('a').focus({preventScroll:true});

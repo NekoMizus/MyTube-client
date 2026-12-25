@@ -101,7 +101,7 @@ test('Closing the dialog during a queue wait stops further batches', async t => 
   assert.equal(fetch.mock.callCount(), 1);
 });
 
-test('Watch submits the full list once, keeping only the playback target at normal priority', async t => {
+test('Watch queues only missing videos on the first page and prioritizes playlist Up next', async t => {
   const items = Array.from({length:260}, (_, i) => ({id:'nv:sm' + (i + 1)}));
   const sent = [];
   t.mock.method(globalThis, 'fetch', (url, options) => {
@@ -113,22 +113,21 @@ test('Watch submits the full list once, keeping only the playback target at norm
   });
   const refresh = t.mock.fn();
   const queue = recommendationQueue('current', refresh);
-  const next = items.at(-1);
-  const list = [{id:'current'}, ...items, {id:'cached', local:true}, next];
+  const next = {id:'playlist-next'};
+  const list = [{id:'current'}, {id:'cached', local:true}, ...items];
   await queue.update(list, next);
   await queue.update(list, next);
-  const ids = [next.id, ...items.slice(0, -1).map(item => item.id)];
+  const ids = [next.id, ...items.slice(0, 48).map(item => item.id)];
   assert.deepEqual(sent, [
-    {mode:'up_next', video_ids:ids.slice(0, 250)},
-    {mode:'background', video_ids:ids.slice(5, 255)},
-    {mode:'background', video_ids:ids.slice(255)}
+    {mode:'up_next', video_ids:ids},
+    {mode:'background', video_ids:ids.slice(5)}
   ]);
-  assert.equal(refresh.mock.callCount(), 3);
+  assert.equal(refresh.mock.callCount(), 2);
   // A metadata update can promote a queued suggestion and introduce new videos.
-  await queue.update([...list, {id:'new'}], items[0]);
-  assert.deepEqual(sent[3], {mode:'up_next', video_ids:[items[0].id, 'new']});
+  await queue.update([items[0], {id:'new'}, ...items.slice(1)], items[0]);
+  assert.deepEqual(sent[2], {mode:'up_next', video_ids:[items[0].id, 'new', items[48].id]});
   await queue.update([{id:'another'}], {id:'cached', local:true});
-  assert.deepEqual(sent[4], {mode:'background', video_ids:['another']});
+  assert.deepEqual(sent[3], {mode:'background', video_ids:['another']});
 });
 
 test('Returning to Watch resumes only the unsubmitted videos after a queue wait', async t => {
