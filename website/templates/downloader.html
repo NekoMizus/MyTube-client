@@ -30,6 +30,25 @@
 {% endmacro %}
 {% block content %}
 <p>Customize yt-dlp for everyone. Changes apply to future downloads and leave saved files in place.</p>
+{% if has_cookies is not none %}
+<details id="downloader-cookies">
+  <summary>Cookies · {{ "File added" if has_cookies else "No file added" }}</summary>
+  <p id="cookies-hint">Choose a Netscape cookies.txt file up to 512 KiB. Include only YouTube or Nico cookies.
+    Everyone with download access can use the signed-in account through MyTube.</p>
+  <form method="post" action="{{ url_for('admin.downloader_cookies') }}" enctype="multipart/form-data">
+    {{ csrf() }}
+    <input type="hidden" name="config" value="{{ kind }}">
+    <label for="cookies">Server file · ~/.mytube/cookies.txt</label>
+    <input id="cookies" type="file" name="cookies" accept=".txt,text/plain" aria-describedby="cookies-hint" required>
+    <div class="buttons">
+      <button class="pill primary" name="action" value="upload">{{ "Replace file" if has_cookies else "Add file" }}</button>
+      {% if has_cookies %}
+      <button class="pill danger" name="action" value="remove" formnovalidate>Remove file</button>
+      {% endif %}
+    </div>
+  </form>
+</details>
+{% endif %}
 <form method="get" id="config-picker" class="defaults" autocomplete="off">
   <div class="field">
     <label for="config">Configuration</label>

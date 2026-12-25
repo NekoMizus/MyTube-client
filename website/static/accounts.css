@@ -200,6 +200,14 @@ main>.profile strong {font-size:20px}
 .limit-fields .field {margin-top:12px;min-width:0}
 
 /* Downloader */
+#downloader-cookies {margin-top:20px;padding:16px;background:#191919;border-radius:12px}
+#downloader-cookies summary {cursor:pointer;font-weight:500}
+#downloader-cookies p {margin:12px 0 18px}
+#cookies {display:block;margin-top:10px;width:100%;color:var(--subtle)}
+#cookies::file-selector-button {
+  border:0;border-radius:18px;background:var(--chip);color:var(--fg);padding:9px 14px;margin-right:12px;cursor:pointer
+}
+#cookies::file-selector-button:hover {background:var(--hover)}
 #config-picker .field {max-width:100%}
 #downloader>p {margin:10px 0 8px}
 .option-control {display:flex;align-items:center;gap:8px;flex:none;width:250px;margin:0}

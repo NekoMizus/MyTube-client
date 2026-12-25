@@ -24,6 +24,8 @@ def authenticate():
             request.max_content_length = 65_536
         elif request.endpoint == "auth.appearance":
             request.max_content_length = 32_768 * 12 + 1024
+        elif request.endpoint == "admin.downloader_cookies":
+            request.max_content_length = 512 * 1024 + 4096  # Allow multipart field headers.
     if "sid" in session:
         g.user = call("/me", allow=(401,))
         if g.user:

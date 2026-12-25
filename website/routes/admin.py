@@ -236,7 +236,8 @@ def sources():
 @admin.route("/downloader", methods=["GET", "POST"])
 def downloader():
     kind = request.form.get("config") if request.method == "POST" else request.args.get("config", "video")
-    configs = call("/admin/downloader")["configs"]
+    settings = call("/admin/downloader")
+    configs = settings["configs"]
     if kind not in configs:
         abort(400)
     profile = configs[kind]
@@ -255,7 +256,30 @@ def downloader():
             flash(f"{profile['label']} settings saved.")
             return redirect(url_for("admin.downloader", config=kind))
     return render_template("downloader.html", configs=configs, kind=kind, profile=profile, values=values,
-                           inherited=profile["inherited"], error=error)
+                           inherited=profile["inherited"], error=error, has_cookies=settings.get("has_cookies"))
+
+
+@admin.post("/downloader/cookies")
+def downloader_cookies():
+    path = "/admin/downloader/cookies"
+    try:
+        if request.form.get("action") == "remove":
+            call(path, method="DELETE")
+            flash("Downloader cookies removed.")
+        elif request.form.get("action") == "upload":
+            upload = request.files.get("cookies")
+            if not upload:
+                raise FormError("Choose a cookies.txt file.")
+            contents = upload.read().decode("utf-8-sig")
+            call(path, method="PUT", data={"contents": contents})
+            flash("Downloader cookies saved.")
+        else:
+            abort(400)
+    except UnicodeDecodeError:
+        flash("Choose a UTF-8 cookies.txt file.", "error")
+    except FormError as exc:
+        flash(str(exc), "error")
+    return redirect(url_for("admin.downloader", config=request.form.get("config", "video")))
 
 
 @admin.post("/youniverse")

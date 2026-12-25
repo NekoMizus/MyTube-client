@@ -172,6 +172,17 @@ if (downloader) {
     status.textContent = snapshot() === initial ? '' : 'Unsaved changes';
   }
   downloader.addEventListener('input', showChanges);
+  const cookies = document.querySelector('#cookies');
+  cookies?.addEventListener('change', () => {
+    cookies.setCustomValidity(cookies.files[0]?.size > 512 * 1024 ? 'Choose a file up to 512 KiB.' : '');
+  });
+  cookies?.form.addEventListener('submit', event => {
+    if (snapshot() !== initial && !confirm('Discard unsaved configuration changes?')) {
+      event.preventDefault();
+    } else if (event.submitter?.value === 'remove' && !confirm('Delete ~/.mytube/cookies.txt from the server?')) {
+      event.preventDefault();
+    }
+  });
   picker.querySelector('button').hidden = true;
   config.onchange = () => {
     if (snapshot() !== initial && !confirm('Discard unsaved changes and switch configurations?')) {
