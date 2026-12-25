@@ -282,6 +282,9 @@ function hidePanel() {
 export function openPanel(type) {
   if (panelType === type) return hidePanel();
   const transcriptMode = type === 'Transcript';
+  if (transcriptMode && document.body.classList.contains('mini')) toggleMini();
+  const container = transcriptMode ? $('#details') : isFull() ? player : $('#related');
+  container.prepend($('#panel'));
   const entries = transcriptMode ? transcript() : chapters;
   const list = $('.panel-content');
   list.replaceChildren();
@@ -328,6 +331,7 @@ function toggleTheater() {
   window.scrollTo(0,0);
 }
 const mini = setupMiniplayer(active => {
+  if (active && panelType === 'Transcript') hidePanel();
   closeSettings();
   setTheater(false);
   document.body.classList.toggle('mini', active);
@@ -341,9 +345,9 @@ const isFull = () => document.fullscreenElement === player || player.classList.c
 function fullChanged() {
   const active = isFull();
   control('#full',active ? 'exit' : 'full',active ? 'Exit full screen (f)' : 'Full screen (f)');
-  const container = active ? player : $('#related');
-  container.prepend($('#panel'));
-  if (!active) hidePanel();
+  if (panelType !== 'Chapters') return;
+  if (active) player.prepend($('#panel'));
+  else hidePanel();
 }
 async function toggleFull() {
   if (document.body.classList.contains('mini')) toggleMini();
@@ -556,7 +560,7 @@ document.addEventListener('keydown', event => {
     case 'i': toggleMini(); break;
     case 'escape':
       if (!$('#settings-menu').hidden) closeSettings();
-      else if (panelType) hidePanel();
+      else if (panelType && (!isFull() || player.contains($('#panel')))) hidePanel();
       else if (isFull()) toggleFull();
       else if (document.body.classList.contains('mini')) toggleMini();
       else setTheater(false);
