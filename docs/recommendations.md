@@ -42,8 +42,11 @@ you played at least half the sections of the video three or more times.
 Repeating a short chorus alone won't add another listen. Pausing history
 pauses counting. Clearing history erases the counts.
 
-On **All**, blocks can bring videos forward from later pages. Each video
-uses one place on the page and appears once. Empty blocks disappear.
+On **All**, the first block appears after three rows of recommendations.
+Each following block comes after another three rows. Blocks show two to
+eight videos and skip matches already used in another block. If there
+aren’t enough recommendations for a block, its regular videos stay in the
+grid. Open **Shorts** to browse the full list of Shorts.
 Topic filters and explicit sorts keep their own order, with Shorts grouped
 separately. Admins can disable individual blocks under **Feed policy**.
 
@@ -81,7 +84,10 @@ applies again once all restrictions are lifted.
 ## Home pages
 
 By default, Home ranks videos by points, shuffles groups of 200 and shows
-50 videos per page, including any [Home blocks](#home-blocks).
+50 regular videos per page. [Home blocks](#home-blocks) appear in addition
+to those videos on **All**. With infinite scroll, a page is one batch
+loaded as you scroll. With manual paging, a block that needs more than
+one page of rows appears at the end of the page that reaches its turn.
 With blocks off, page 5 starts the next group of 200. Pages keep the
 same order until you reload Home.
 

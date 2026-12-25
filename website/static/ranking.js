@@ -159,8 +159,13 @@ export function homePages(ranked, weights, random = Math.random, adjustGroup) {
   const initial = adjustGroup ? ranked.slice() : ranked;
   return (page, include, compare, fromStart = false, selectBlocks) => {
     const candidates = include ? initial.filter(include) : initial;
-    const total = candidates.length;
-    const featured = selectBlocks?.(candidates);
+    const selection = selectBlocks?.(candidates);
+    const featured = selection?.featured;
+    const total = selection?.total ?? candidates.length;
+    if (selection) {
+      const eligible = include;
+      include = item => (!eligible || eligible(item)) && selection.regular(item);
+    }
     const pages = Math.ceil(total / pageSize);
     page = Math.max(1, Math.min(page, pages));
     const end = Math.min(page * pageSize, total);
@@ -187,7 +192,6 @@ export function homePages(ranked, weights, random = Math.random, adjustGroup) {
     if (compare) {
       items = items.slice().sort(compare);
     }
-    if (featured?.size) items = [...featured, ...items.filter(item => !featured.has(item))];
     return {page, pages, items:items.slice(fromStart ? 0 : (page - 1) * pageSize, end)};
   };
 }

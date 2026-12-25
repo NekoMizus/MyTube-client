@@ -13,7 +13,7 @@ import { setupChannelPlaylists } from './channel-playlists.js';
 import { channelVideos, uploadSection } from './channel-videos.js';
 import { setupSelection } from './selection.js';
 import { setupLoadMore } from './pagination.js';
-import { homeBlocks } from './home-blocks.js';
+import { blockPosition, homeBlocks } from './home-blocks.js';
 import { estimatedPlays } from './replays.js';
 import { creatorKey } from './ranking.js';
 
@@ -294,8 +294,9 @@ function renderHome(grid, recent, saved) {
   }
   const subscriptions = storage.get('subscriptions', []);
   const size = feedSettings.weights.page_size;
+  homeColumns = columnCount(grid);
   const blocks = homeBlocks(feedSettings.blocks, {
-    recent, byId, pageSize:size,
+    recent, byId, position:blockPosition(homeColumns, size, infinite),
     creator:item => item.unknown_channel ? null : creatorKey(channels.get(directory.owner(item)) || item),
     subscribed:item => isSubscribed(subscriptions, item),
     plays:id => estimatedPlays(storage, id)
@@ -311,14 +312,25 @@ function renderHome(grid, recent, saved) {
   }
   const include = item => blocks.include(item) && (!filter || filter(item));
   grid.replaceChildren();
-  homeBatches.length = 0;
+  homeShelves.length = 0;
   function showPage(manual) {
     // A redraw (e.g. hiding a suggestion) must restore all pages already visible.
-    const result = recommendations(page, include, compare, infinite && !grid.childElementCount, all ? blocks.select : null);
+    const fromStart = infinite && !grid.childElementCount;
+    const result = recommendations(page, include, compare, fromStart, all ? blocks.select : null);
     page = result.page;
-    for (let i = 0; i < result.items.length; i += size) {
-      const batch = blocks.layout(result.items.slice(i, i + size), all);
-      appendHome(grid, batch, blocks.count, saved, manual);
+    const start = fromStart ? 0 : (page - 1) * size;
+    if (all) {
+      const rows = blocks.between(start, start + result.items.length);
+      appendHome(grid, result.items, rows, start, blocks.count, saved, manual);
+    } else {
+      // Explicit sorts and topic filters keep Shorts grouped within each page.
+      for (let i = 0; i < result.items.length; i += size) {
+        const batch = result.items.slice(i, i + size);
+        const regular = batch.filter(item => !item.is_short);
+        const shorts = batch.filter(item => item.is_short);
+        const rows = shorts.length ? [{key:'block_shorts', items:shorts, after:Math.min(homeColumns, regular.length)}] : [];
+        appendHome(grid, regular, rows, 0, blocks.count, saved, manual);
+      }
     }
     if (infinite) {
       offerNextPage(page < result.pages, showPage);
@@ -446,36 +458,26 @@ function homeRow(key, items, count, saved) {
   return {section, updateArrows};
 }
 
-// Keep rows between complete lines of cards, including when the sidebar changes width.
-const homeBatches = [];
-function arrangeBlocks(grid) {
-  if (!homeBatches.length) return;
-  const columns = getComputedStyle(grid).gridTemplateColumns.split(' ').length;
-  for (const batch of homeBatches) {
-    const {cards, shelves, end} = batch;
-    if (batch.columns !== columns) {
-      batch.columns = columns;
-      for (const [index, shelf] of shelves.entries()) {
-        grid.insertBefore(shelf.section, cards[columns * (1 + 2 * index)] || end);
-      }
-    }
-    for (const shelf of shelves) shelf.updateArrows();
-  }
-}
+const homeShelves = [];
+let homeColumns;
+const columnCount = grid => getComputedStyle(grid).gridTemplateColumns.split(' ').length;
 
-if (feed === 'home') new ResizeObserver(() => arrangeBlocks($('#grid'))).observe($('#grid'));
+if (feed === 'home') new ResizeObserver(() => {
+  // A new column count can change which blocks fit in a small library.
+  if (homeColumns && homeColumns !== columnCount($('#grid'))) render();
+  else for (const shelf of homeShelves) shelf.updateArrows();
+}).observe($('#grid'));
 
-function appendHome(grid, {regular, rows}, count, saved, manual) {
+function appendHome(grid, regular, rows, start, count, saved, manual) {
   const cards = regular.map(item => videoCard(item, saved, feed, render));
-  const shelves = Array.from(rows, ([key, items]) => homeRow(key, items, count, saved));
   grid.append(...cards);
-  if (shelves.length) {
-    const end = document.createComment('End of Home page');
-    grid.append(end);
-    homeBatches.push({cards, shelves, end});
-    arrangeBlocks(grid);
+  for (const {key, items, after} of rows) {
+    const shelf = homeRow(key, items, count, saved);
+    grid.insertBefore(shelf.section, cards[after - start] || null);
+    homeShelves.push(shelf);
+    shelf.updateArrows();
   }
-  if (manual) (cards[0] || shelves[0].section).querySelector('.title').focus({preventScroll:true});
+  if (manual) (cards[0] || homeShelves.at(-1).section).querySelector('.title').focus({preventScroll:true});
 }
 
 function renderLibrary(grid, items, saved) {

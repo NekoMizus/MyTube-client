@@ -8,10 +8,10 @@ function music(item) {
     term && /^(music|music video|音楽)$/i.test(term.normalize('NFKC').trim()));
 }
 
-export function homeBlocks(blocks, {recent, byId, pageSize, creator, subscribed, plays}) {
+export function homeBlocks(blocks, {recent, byId, position, creator, subscribed, plays}) {
   const history = new Map(recent.map((id, index) => [id, index]));
   const counts = new Map();
-  const groups = new Map();
+  const rows = new Map();
   const shorts = blocks.block_shorts?.mode;
   const include = item => !item.is_short || (shorts && (shorts !== 'unwatched' || !history.has(item.id)));
 
@@ -27,13 +27,18 @@ export function homeBlocks(blocks, {recent, byId, pageSize, creator, subscribed,
     recent:byHistory, oldest:(a,b) => byHistory(b,a), plays:byPlays, listens:byPlays, least:(a,b) => byPlays(b,a)
   };
 
-  // Pick once per render. On very small pages the blocks can span several
-  // pages, so a one-video page doesn't permanently hide the later blocks.
-  let featured;
+  // Reserve enough regular recommendations to reach each block before
+  // removing its picks from the grid. Never reserve a single-card row.
+  let selection;
   function select(items) {
-    if (featured) return featured;
-    featured = new Set();
-    const limit = Math.min(8, Math.ceil(pageSize / 10));
+    if (selection) return selection;
+    const featured = new Set();
+    let remaining = items.filter(item => !item.is_short).length;
+    // A Shorts-only library still needs a browsable grid.
+    if (!remaining) {
+      selection = {featured, regular:() => true, total:items.length};
+      return selection;
+    }
     const followed = new Set();
     if (blocks.block_creators || blocks.block_subscriptions) {
       for (const item of items) if (subscribed(item)) followed.add(item);
@@ -51,20 +56,26 @@ export function homeBlocks(blocks, {recent, byId, pageSize, creator, subscribed,
       const block = blocks[key];
       if (!block) return;
       const short = key === 'block_shorts';
+      const available = remaining - position(rows.size);
+      const limit = short ? 8 : Math.min(8, available);
+      if (available < 0 || limit < 2) return;
       const pool = items.filter(item => !!item.is_short === short &&
         !featured.has(item) && matches(item) && (block.mode !== 'unwatched' || !history.has(item.id)));
       if (order[block.mode]) pool.sort(order[block.mode]);
-      let taken = 0;
+      const picks = [];
       for (const item of pool) {
         if (key === 'block_creators') {
           const owner = creator(item);
           if (!owner || known.has(owner)) continue;
           known.add(owner);
         }
-        featured.add(item);
-        groups.set(item, key);
-        if (++taken === limit) break;
+        picks.push(item);
+        if (picks.length === limit) break;
       }
+      if (picks.length < 2) return;
+      rows.set(key, picks);
+      for (const item of picks) featured.add(item);
+      if (!short) remaining -= picks.length;
     }
 
     pick('block_shorts', () => true);
@@ -72,24 +83,25 @@ export function homeBlocks(blocks, {recent, byId, pageSize, creator, subscribed,
     pick('block_again', item => history.has(item.id));
     pick('block_creators', () => true);
     pick('block_subscriptions', item => followed.has(item));
-    return featured;
+    selection = {featured, regular:item => !item.is_short && !featured.has(item), total:remaining};
+    return selection;
   }
 
-  function layout(items, all) {
-    const regular = [];
-    const rows = new Map();
-    for (const item of items) {
-      const key = item.is_short ? 'block_shorts' : groups.get(item);
-      if (!key) regular.push(item);
-      else {
-        if (!rows.has(key)) rows.set(key, []);
-        rows.get(key).push(item);
-      }
-    }
-    // Explicit topic and sort selections retain their order.
-    if (all && order[shorts]) rows.get('block_shorts')?.sort(order[shorts]);
-    return {regular, rows};
+  // Positions count regular cards across all loaded batches.
+  function between(start, end) {
+    return Array.from(rows, ([key, items], index) => ({key, items, after:position(index)}))
+      .filter(row => row.after > start && row.after <= end);
   }
 
-  return {include, select, layout, count};
+  return {include, select, between, count};
+}
+
+// Manual pages start a new grid. Use the end of a small page when
+// three complete lines span several pages.
+export function blockPosition(columns, pageSize, infinite) {
+  const gap = columns * 3;
+  if (infinite) return index => (index + 1) * gap;
+  const perPage = Math.floor(pageSize / gap);
+  if (!perPage) return index => (index + 1) * Math.ceil(gap / pageSize) * pageSize;
+  return index => Math.floor(index / perPage) * pageSize + (index % perPage + 1) * gap;
 }
