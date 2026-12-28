@@ -10,6 +10,12 @@
     <span role="status"></span>
     {% endif %}
   </div>
+  {% if shorts and 'download' in g.permissions %}
+  <div class="comment-download">
+    <button class="pill" data-asset="comments" disabled>{{ icon("download") }}Download comments</button>
+    <span role="status"></span>
+  </div>
+  {% endif %}
   <div class="new-comment">
     <img class="avatar" src="/static/avatar.svg" alt="">
     <div id="composer" class="grow"></div>

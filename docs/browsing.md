@@ -296,6 +296,10 @@ link or save to Watch later. **More actions** includes playlist saving,
 speed, available subtitles and the sleep timer. Choose **Watch as video**
 for the full player, including clips and A–B looping.
 
+With **View comments** and **Add videos**, open **Comments** and choose
+**Download comments** to save or refresh the current Short’s comments.
+The thread updates without restarting playback.
+
 ## Player
 
 Choose **Save** to add the video to a playlist or create one. Use

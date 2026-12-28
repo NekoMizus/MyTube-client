@@ -6,7 +6,7 @@ import { addToPlaylist, setupRating, share, toggleSaved } from './browse.js';
 import { channelUrl } from './directory.js';
 import { directory } from './sidebar.js';
 import { getShorts, setupSubscription } from './channel.js';
-import { setupComments, prose } from './comments.js';
+import { renderComments, setupComments, prose } from './comments.js';
 import { createSleepTimer, maxMinutes } from './sleep-timer.js';
 import { downloadJob } from './jobs.js';
 import { track } from './telemetry.js';
@@ -17,6 +17,8 @@ const video = $('#short-video');
 const status = $('#short-status');
 const seek = $('#short-seek');
 const comments = $('#comments');
+const commentDownload = $('[data-asset="comments"]');
+const commentStatus = $('.comment-download [role=status]');
 const previous = $('#previous-short');
 const next = $('#next-short');
 const items = data.videos;
@@ -105,6 +107,7 @@ function showDetails(item) {
     $('#open-comments span').textContent = compact((item.comment_count ?? page?.comments.length ?? 0) + local);
     $('#open-comments').disabled = !page;
     $('#sort').disabled = !page;
+    if (commentDownload) commentDownload.disabled = !page;
   }
 }
 
@@ -121,16 +124,49 @@ function showComments(open) {
   commentsReady = true;
 }
 
-async function load(item, signal) {
-  async function metadata() {
-    const response = await api('/watch/' + encodeURIComponent(item.id) + '?mode=short', {signal});
-    if (!response.ok) throw new Error();
-    const result = await response.json();
-    if (String(result.user) !== document.body.dataset.user || result.video.id !== item.id) throw new Error();
-    return result;
-  }
+async function metadata(item, signal) {
+  const response = await api('/watch/' + encodeURIComponent(item.id) + '?mode=short', {signal});
+  if (!response.ok) throw new Error();
+  const result = await response.json();
+  if (String(result.user) !== document.body.dataset.user || result.video.id !== item.id) throw new Error();
+  return result;
+}
+
+async function downloadComments(item, signal) {
+  commentDownload.disabled = true;
+  commentStatus.textContent = 'Downloading…';
+  let saved = false;
   try {
-    let result = await metadata();
+    const response = await downloadJob({kind:'comments', video_id:item.id}, {signal});
+    if (signal.aborted) return;
+    if (!response.ok) {
+      commentStatus.textContent = response.error || 'Couldn’t download comments.';
+      return;
+    }
+    saved = true;
+    const result = await metadata(item, signal);
+    if (signal.aborted) return;
+    page.comments = result.comments;
+    page.video.comment_count = item.comment_count = result.video.comment_count;
+    commentStatus.textContent = 'Saved.';
+    // Rebuilding the threads would discard an unfinished reply or edit.
+    if ($('#threads .editor')) {
+      commentStatus.append(' ', button('Show updates', () => {
+        renderComments();
+        commentStatus.textContent = 'Saved.';
+      }, 'timestamp'));
+    } else renderComments();
+  } catch {
+    if (!signal.aborted) commentStatus.textContent = saved
+      ? 'Saved. Reopen this Short to see the comments.' : 'Connection lost. Check your download queue.';
+  } finally {
+    if (!signal.aborted) commentDownload.disabled = false;
+  }
+}
+
+async function load(item, signal) {
+  try {
+    let result = await metadata(item, signal);
     if (!result.video.local && !signal.aborted && $('#create')) {
       message('Downloading Short…');
       const response = await downloadJob({kind:'video', video_id:item.id}, {signal});
@@ -139,7 +175,7 @@ async function load(item, signal) {
         return;
       }
       if (!response.ok || signal.aborted) throw new Error();
-      result = await metadata();
+      result = await metadata(item, signal);
     }
     if (signal.aborted) return;
     if (!result.sources.length) throw new Error();
@@ -176,6 +212,7 @@ function select(position) {
   video.load();
   page = null;
   commentsReady = false;
+  commentStatus?.replaceChildren();
   if (comments) {
     $('#composer').replaceChildren();
     $('#threads').replaceChildren();
@@ -357,6 +394,7 @@ function setupFeed() {
   if (comments) {
     $('#open-comments').onclick = () => showComments(comments.hidden);
     $('#close-comments').onclick = () => showComments(false);
+    if (commentDownload) commentDownload.onclick = () => downloadComments(items[index], request.signal);
   }
   if (document.fullscreenEnabled) {
     $('#short-full').hidden = false;

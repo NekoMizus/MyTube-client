@@ -81,6 +81,7 @@
 }
 #shorts .comments-heading {position:sticky;top:0;background:inherit;margin:0 0 16px;padding:10px 0;gap:12px;z-index:1}
 #shorts .comments-heading h2 {font-size:17px;flex:1}
+.comment-download {display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;margin-bottom:16px}
 #shorts .comment,#shorts .new-comment {gap:10px}
 #shorts .comment>.avatar,#shorts .new-comment .avatar {width:32px;height:32px;font-size:16px}
 #shorts .comment .grow {min-width:0}
