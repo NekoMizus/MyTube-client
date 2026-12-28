@@ -21,7 +21,12 @@
       <p>{{ origin }} · {{ data.videos|length }} {{ "video" if data.videos|length == 1 else "videos" }}
         {% if playlist.view_count is not none %} · {{ "{:,}".format(playlist.view_count) }} views{% endif %}</p>
       {% if playback_items %}
-      <a class="pill white" id="play-all" href="{{ playback_items[0].url }}&amp;play=1">{{ icon("play") }}{{ "Play my order" if shared else "Play all" }}</a>
+      <div class="list-actions list-playback">
+        <a class="pill white" id="play-all" href="{{ playback_items[0].url }}&amp;play=1">{{ icon("play") }}{{ "Play my order" if shared else "Play all" }}</a>
+        {% if playback_items|length > 1 %}
+        <a class="pill" id="shuffle-all" hidden>{{ icon("shuffle") }}Shuffle</a>
+        {% endif %}
+      </div>
       {% endif %}
       <div class="list-actions selection-controls">
         {% if g.admin %}<button class="pill" id="playlist-storage">{{ icon("storage") }}Set storage</button>{% endif %}

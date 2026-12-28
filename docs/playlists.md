@@ -15,6 +15,11 @@ Choose **Play all** or a video to open the playlist queue on Watch. Next
 follows the playlist and stops at its end. Playlist autoplay starts on
 and has its own saved playback setting.
 
+Choose **Shuffle** beside **Play all** to play the entries in random order.
+On Watch, turn **Shuffle** on to start a shuffled queue with the current
+video, or turn it off to continue in your saved order. Neither action
+changes your playlist or its shared default.
+
 Use **Download all** to queue missing videos. Choose **Select videos** to
 [download, copy or set storage for selected entries](browsing.md#download-or-organize-several-videos).
 

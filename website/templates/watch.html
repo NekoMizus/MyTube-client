@@ -228,6 +228,9 @@
     </section>
     {% if data.playlist %}
     <section id="playlist-queue">
+      {% if data.playlist['items']|length > 1 %}
+      <button class="pill" id="shuffle" title="Shuffle playlist" aria-pressed="false" hidden>{{ icon("shuffle") }}Shuffle</button>
+      {% endif %}
       <h2><a href="{{ data.playlist.url }}">{{ data.playlist.title }}</a></h2>
       <p class="secondary">{{ data.playlist.index + 1 }} of {{ data.playlist['items']|length }}</p>
       <div>

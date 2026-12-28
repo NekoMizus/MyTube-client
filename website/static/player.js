@@ -417,9 +417,11 @@ for (const item of modes) item.onclick = () => setPlaybackMode(item.dataset.mode
 updatePlaybackMode();
 
 export function setNext(item) {
+  const changed = item !== next;
   next = item;
   $('#next').disabled = !next;
   $('#next').title = next?.title || '';
+  if (changed && data.playlist && video.ended) onEnd();
 }
 export function goTo(item, url) {
   if (!item) return;
@@ -430,8 +432,8 @@ export function goTo(item, url) {
   location.assign(scoredLink(item, (url || item.url) + '&play=1'));
 }
 function previousVideo() {
-  const prev = sessionStorage.getItem(storagePrefix + 'previousVideo');
   if (data.playlist) return goTo(data.playlist.items[data.playlist.index - 1]);
+  const prev = sessionStorage.getItem(storagePrefix + 'previousVideo');
   if (/^\/watch\?v=(?:[\w-]{11}|nv(?::|%3A)(?:[a-z]{2})?\d{1,18})$/.test(prev)) goTo({url:prev});
 }
 $('#next').onclick = () => goTo(next);

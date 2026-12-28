@@ -343,7 +343,9 @@ kbd {font:500 14px Roboto,sans-serif;color:#ccc;white-space:nowrap}
 .comments-heading {flex-wrap:wrap;row-gap:12px}
 #playlist-queue {border:1px solid #424242;border-radius:12px;padding:16px 0 0;overflow:hidden;margin-bottom:16px;overflow-wrap:anywhere}
 #playlist-queue h2,#playlist-queue p {padding:0 16px}
-#playlist-queue>div {margin-top:12px;max-height:300px;overflow:auto}
+#shuffle {float:right;margin:0 16px 0 8px;padding:0 12px}
+#shuffle[aria-pressed=true] {background:var(--fg);color:var(--bg)}
+#playlist-queue>div {clear:both;position:relative;margin-top:12px;max-height:300px;overflow:auto}
 #playlist-queue>div a {display:flex;align-items:center;gap:10px;padding:10px;font-weight:500}
 #playlist-queue>div span {color:var(--muted);min-width:24px;text-align:center}
 #playlist-queue a:hover {background:var(--chip)}

@@ -4,6 +4,7 @@ import { api, submitWithApi } from './client.js';
 import { $, data, toast } from './ui.js';
 import { downloadJob } from './jobs.js';
 import { addAvailability } from './availability.js';
+import { shuffleKey } from './playlist-queue.js';
 
 $('#open-list')?.addEventListener('submit', event => {
   event.preventDefault();
@@ -27,6 +28,16 @@ $('#open-list')?.addEventListener('submit', event => {
 });
 
 const list = $('#playlist');
+const shuffleAll = $('#shuffle-all');
+if (shuffleAll) {
+  function prepareShuffle() {
+    const first = data.videos[Math.floor(Math.random() * data.videos.length)];
+    shuffleAll.href = first.url + '&shuffle=' + shuffleKey(first) + '&play=1';
+  }
+  prepareShuffle();
+  shuffleAll.hidden = false;
+  shuffleAll.addEventListener('click', prepareShuffle);
+}
 $('#playlist-storage')?.addEventListener('click', () => {
   setStorage('playlist', list.dataset.id, list.querySelector('h1').textContent);
 });

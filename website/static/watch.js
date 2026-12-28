@@ -20,6 +20,7 @@ import { downloadJob, recommendationQueue, watchPageSize } from './jobs.js';
 import { reportDuplicate } from './duplicates.js';
 import { renderMetadata } from './source-metadata.js';
 import { setupLoadMore } from './pagination.js';
+import { playbackQueue, shuffleKey } from './playlist-queue.js';
 
 const video = $('#video');
 track(video, data, feedSettings, storage);
@@ -190,11 +191,50 @@ if ($('#create')) {
     if (event.persisted && downloads) queueRecommendations();
   });
 }
-function rankRecommendations(initial) {
-  related = suggestions(data.related, info);
+function updateNext() {
   upNext = data.playlist ? data.playlist.items[data.playlist.index + 1] : related[0];
   setNext(upNext);
   if (downloads) queueRecommendations();
+}
+
+const shuffle = $('#shuffle');
+if (shuffle) {
+  const savedOrder = data.playlist;
+  const current = savedOrder.items[savedOrder.index];
+  const rows = $('#playlist-queue > div');
+  const links = new Map(savedOrder.items.map((item, i) => [item.entry_id, rows.children[i]]));
+  function showQueue(key) {
+    data.playlist = playbackQueue(savedOrder, key);
+    const {items, index} = data.playlist;
+    shuffle.ariaPressed = String(data.playlist !== savedOrder);
+    shuffle.title = data.playlist === savedOrder ? 'Shuffle playlist' : 'Turn off shuffle';
+    $('#playlist-queue p').textContent = (index + 1) + ' of ' + items.length;
+    const fragment = document.createDocumentFragment();
+    items.forEach((item, i) => {
+      const link = links.get(item.entry_id);
+      link.href = item.url + '&play=1';
+      link.querySelector('span').textContent = i + 1;
+      fragment.append(link);
+    });
+    rows.replaceChildren(fragment);
+    rows.scrollTop = links.get(current.entry_id).offsetTop;
+  }
+  const key = new URLSearchParams(location.search).get('shuffle');
+  if (key) showQueue(key);
+  shuffle.hidden = false;
+  shuffle.onclick = () => {
+    const url = new URL(location.href);
+    if (data.playlist === savedOrder) url.searchParams.set('shuffle', shuffleKey(current));
+    else url.searchParams.delete('shuffle');
+    history.replaceState(history.state, '', url);
+    showQueue(url.searchParams.get('shuffle'));
+    updateNext();
+  };
+}
+
+function rankRecommendations(initial) {
+  related = suggestions(data.related, info);
+  updateNext();
   recommendations(initial);
 }
 function recommendations(initial = watchPageSize) {
