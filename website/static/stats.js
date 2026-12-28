@@ -41,7 +41,11 @@ function measurements() {
   }
   // Prefer completed transfers for this file. During a long range request
   // approximate activity from newly buffered seconds and average file bitrate.
-  const entries = performance.getEntriesByName(currentSrc).filter(e => e.transferSize && e.responseEnd > e.responseStart);
+  const segments = location.origin + '/api/v1/videos/' + encodeURIComponent(info.id) + '/segments/' + video.videoHeight + '/';
+  const resources = currentSrc.startsWith('blob:')
+    ? performance.getEntriesByType('resource').filter(e => e.name.startsWith(segments))
+    : performance.getEntriesByName(currentSrc);
+  const entries = resources.filter(e => e.transferSize && e.responseEnd > e.responseStart);
   const last = entries.at(-1);
   const now = performance.now();
   let speed = 'Unavailable', activity = 'Unavailable';
@@ -50,7 +54,7 @@ function measurements() {
   if (previous) {
     const bytes = entries.filter(e => e.responseEnd > previous.time).reduce((sum,e) => sum + e.transferSize, 0);
     if (bytes) activity = Math.round(bytes / 1024) + ' KB';
-    else if (details?.size && duration > 0) {
+    else if (!currentSrc.startsWith('blob:') && details?.size && duration > 0) {
       const estimate = Math.max(0, total - previous.total) / duration * details.size;
       activity = estimate ? '≈ ' + Math.round(estimate / 1024) + ' KB' : '0 KB';
     } else if (last) activity = '0 KB';
@@ -61,9 +65,15 @@ function measurements() {
 
 function refresh() {
   const {videoWidth:w, videoHeight:h, clientWidth, clientHeight, currentSrc} = video;
-  if (currentSrc) {
-    const params = new URLSearchParams({file:filename(currentSrc)});
-    const audio = data.audio[currentAudio()];
+  const segmented = currentSrc.startsWith('blob:');
+  const audio = data.audio[currentAudio()];
+  if (segmented && !audio) {
+    request?.abort();
+    source = currentSrc;
+    details = {audio:data.transcode.audio ? 'aac' : null};
+  } else if (currentSrc) {
+    const params = new URLSearchParams();
+    if (!segmented) params.set('file', filename(currentSrc));
     if (audio) params.set('dub', filename(audio.url));
     const url = '/videos/' + encodeURIComponent(info.id) + '/stats?' + params;
     if (url !== source) inspect(url);
@@ -72,7 +82,8 @@ function refresh() {
   const frames = quality ? quality.droppedVideoFrames + ' dropped of ' + quality.totalVideoFrames : 'Unavailable';
   const viewport = clientWidth + '×' + clientHeight + ' ×' + devicePixelRatio;
   const target = Math.min(clientHeight, clientWidth * h / w) * devicePixelRatio;
-  const heights = [...data.sources.map(item => item.height), h].filter(Boolean).sort((a,b) => a-b);
+  const heights = [...data.sources.map(item => item.height), ...(data.transcode?.heights || []), h]
+    .filter(Boolean).sort((a,b) => a-b);
   const optimal = heights.find(height => height >= target) || heights.at(-1);
   const size = height => Math.round(height * w / h) + '×' + height + (info.fps ? '@' + Math.round(info.fps) : '');
   const state = video.ended ? 'ended' : video.paused ? 'paused' : video.seeking ? 'seeking' :
@@ -82,7 +93,8 @@ function refresh() {
   const missing = details ? 'Unavailable' : 'Loading…';
   const stats = [info.id + ' / ' + session, viewport + ' / ' + frames,
     h ? size(h) + ' / ' + size(optimal) : 'Unavailable', volumeStats(),
-    [details?.video,details?.audio].filter(Boolean).join(' / ') || missing, details?.color || missing,
+    [segmented ? 'h264' : details?.video, details?.audio].filter(Boolean).join(' / ') || missing,
+    segmented ? 'yuv420p' : details?.color || missing,
     ...measurements(), mystery, new Date().toLocaleString()];
   values.forEach((node,i) => { node.textContent = stats[i]; });
 }

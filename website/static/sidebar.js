@@ -91,6 +91,15 @@ setupSidebar();
 const autoMini = $('#auto-mini');
 if (autoMini) {
   $('#playback-settings').hidden = false;
+  const quality = $('#preferred-quality');
+  const saved = storage.get('quality', 0);
+  const heights = new Set([2160, 1440, 1080, 720, 480, 360, 240]);
+  // A player may have saved a nonstandard height from a local file.
+  if (Number.isSafeInteger(saved) && saved > 0) heights.add(saved);
+  for (const height of [...heights].sort((a, b) => b - a)) {
+    quality.add(new Option(height + 'p', height, false, height === saved));
+  }
+  quality.onchange = () => storage.set('quality', Number(quality.value));
   autoMini.checked = storage.get('autoMini', false) === true;
   autoMini.onchange = () => storage.set('autoMini', autoMini.checked);
 }

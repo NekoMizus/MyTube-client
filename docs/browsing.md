@@ -293,7 +293,7 @@ its download. Swiping away leaves a submitted download in the queue.
 Tap to pause, double-tap to like, or drag the bottom bar to seek. Select
 the title for the description. Use the side buttons to comment, share a
 link or save to Watch later. **More actions** includes playlist saving,
-speed, available subtitles and the sleep timer. Choose **Watch as video**
+speed, quality, available subtitles and the sleep timer. Choose **Watch as video**
 for the full player, including clips and A–B looping.
 
 With **View comments** and **Add videos**, open **Comments** and choose
@@ -304,6 +304,13 @@ The thread updates without restarting playback.
 
 Choose **Save** to add the video to a playlist or create one. Use
 **More actions → Save to Watch later** to save it for later.
+
+Choose **Settings → Quality** in the player or **More actions → Quality**
+on a Short. The choice also sets **Settings → Account → Playback → Preferred
+quality** for this account in this browser. **Auto** plays the original.
+If you choose 720p and watch a 480p video, it plays at 480p and keeps
+720p for the next video. MyTube uses a prepared file when available and
+can [encode lower resolutions as you watch](https://github.com/NekoMizus/MyTube/blob/main/docs/downloads.md#add-playback-options).
 
 Press **?** to see the keyboard shortcuts. Click the elapsed time to show the
 remaining time, or click the chapter name to browse chapters. Expand the

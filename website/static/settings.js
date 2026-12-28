@@ -1,4 +1,5 @@
-import { $, data, info, el, icon, button, menuItem, storage, storagePrefix, clamp, clock } from './ui.js';
+import { setupQuality } from './quality.js';
+import { $, data, info, toast, el, icon, button, menuItem, storage, storagePrefix, clamp, clock } from './ui.js';
 import { language, currentTrack, currentAudio, changeAudio, changeCaptions, stableVolume } from './tracks.js';
 import { createSleepTimer, maxMinutes } from './sleep-timer.js';
 import { rangeEditor, timestamp } from './range-editor.js';
@@ -14,28 +15,19 @@ let bookmarkSection;
 let sleepSection;
 let loopSection;
 let sponsorBlock;
-let quality = -1;
-let source = 0;
+let quality;
+
+export function loadQuality() {
+  quality?.stop();
+  quality = setupQuality(video, data, storage, toast);
+}
+if (info.local) loadQuality();
 
 const speedName = rate => rate === 1 ? 'Normal' : +rate.toFixed(2) + '×';
 const trackName = t => language(t.lang) + (t.dub ? ' (dub)' : t.lang.endsWith('-orig') ? ' (original)' : '');
-const qualityName = item => item.height ? item.height + 'p' + (info.fps >= 50 ? Math.round(info.fps) : '') : 'Original';
-const activeQuality = () => quality === -1 ? 'Auto (' + qualityName(data.sources[source]) + ')' : qualityName(data.sources[quality]);
 
 export function setSpeed(rate) {
   video.defaultPlaybackRate = video.playbackRate = clamp(+rate.toFixed(2), .25, 2);
-}
-
-function setQuality(index) {
-  quality = index;
-  const target = Math.max(0, index);
-  if (target === source) return;
-  source = target;
-  const time = video.currentTime;
-  const playing = !video.paused;
-  video.src = data.sources[source].url;
-  video.currentTime = time;
-  if (playing) video.play().catch(() => {});
 }
 
 const canvas = glow.getContext('2d');
@@ -314,9 +306,6 @@ function settings() {
   const subtitles = [[-1,'Off'], ...data.tracks.map((track,index) => [index,trackName(track)])];
   const audio = [[-1,(info.language ? language(info.language) + ' ' : '') + '(original)'],
     ...data.audio.map((track,index) => [index,trackName(track)])];
-  const qualityOptions = data.sources.map((item,index) => [index, qualityName(item)]);
-  qualityOptions.sort((a,b) => data.sources[b[0]].height - data.sources[a[0]].height);
-  qualityOptions.push([-1,'Auto']);
   const note = data.tracks.length ? null : el('p','menu-item secondary','No subtitles available for this video.');
   menu.replaceChildren(
     toggle('ambient','Ambient mode',!glow.hidden, enabled => {
@@ -337,7 +326,10 @@ function settings() {
       closeSettings();
       toggleStats();
     }),
-    section('quality','Quality',activeQuality(), () => submenu('Quality', qualityOptions, quality, setQuality))
+    section('quality','Quality',quality.label, () => {
+      submenu('Quality', quality.choices, quality.selected, quality.select);
+      menu.querySelector('[aria-checked=true]').focus();
+    })
   );
   gear.setAttribute('aria-expanded', 'true');
   menu.hidden = false;

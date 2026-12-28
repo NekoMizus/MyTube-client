@@ -15,6 +15,12 @@
 {% if "watch" in g.permissions %}
 <section id="playback-settings" hidden>
   <h2>Playback</h2>
+  <label class="row quality-setting">
+    <span><strong>Preferred quality</strong><br>Use this quality or the closest lower option. Auto plays the original.</span>
+    <select id="preferred-quality" aria-label="Preferred quality">
+      <option value="0">Auto</option>
+    </select>
+  </label>
   <label class="row">
     <span><strong>Automatic miniplayer</strong><br>Keep the video in the corner when browsing other pages in this tab.</span>
     <input type="checkbox" id="auto-mini">

@@ -1,3 +1,4 @@
+import { loadQuality } from './settings.js';
 import { api } from './client.js';
 import { downloadJob } from './jobs.js';
 import { $, data, info } from './ui.js';
@@ -20,7 +21,8 @@ async function refresh() {
   if (!wasLocal && updated.video.local) {
     data.sources = updated.sources;
     info.local = true;
-    $('#video').src = data.sources[0].url;
+    data.transcode = updated.transcode;
+    loadQuality();
     $('#controls').hidden = false;
     $('#clip').hidden = false;
   }

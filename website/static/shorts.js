@@ -1,3 +1,4 @@
+import { setupQuality } from './quality.js';
 import { storageMenu } from './set-storage.js';
 import { api } from './client.js';
 import { $, data, feedSettings, button, clamp, clock, compact, el, icon, menu, menuItem, modal,
@@ -23,7 +24,7 @@ const previous = $('#previous-short');
 const next = $('#next-short');
 const items = data.videos;
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-let index = -1, request, page, loadDelay, commentsReady;
+let index = -1, request, page, quality, loadDelay, commentsReady;
 let speed = 1, timeLeft = 0, advance = false, timer;
 const url = item => '/shorts/' + item.id;
 
@@ -191,8 +192,8 @@ async function load(item, signal) {
       text.src = caption.url;
       video.append(text);
     }
-    video.src = result.sources[0].url;
-    video.playbackRate = speed;
+    video.defaultPlaybackRate = speed;
+    quality = setupQuality(video, result, storage, toast);
     play();
   } catch {
     if (!signal.aborted) message('Couldn’t open this Short.', () => select(index));
@@ -206,6 +207,8 @@ function select(position) {
   closeMenu();
   video.pause();
   request?.abort();
+  quality?.stop();
+  quality = null;
   request = new AbortController();
   video.removeAttribute('src');
   video.replaceChildren();
@@ -287,9 +290,11 @@ function showMore() {
     }),
     menuItem('speed', 'Playback speed · ' + speed + '×', () => options('Playback speed',
       [.25, .5, .75, 1, 1.25, 1.5, 1.75, 2].map(n => [n, n === 1 ? 'Normal' : n + '×']),
-      speed, value => { speed = video.playbackRate = value; })),
+      speed, value => { speed = video.defaultPlaybackRate = video.playbackRate = value; })),
     menuItem('moon', 'Sleep timer' + (timeLeft ? ' · ' + clock(timeLeft) : ''), timerOptions)
   ];
+  if (quality) actions.push(menuItem('quality', 'Quality · ' + quality.label, () =>
+    options('Quality', quality.choices, quality.selected, quality.select)));
   const tracks = Array.from(video.textTracks);
   if (tracks.length) actions.push(menuItem('cc', 'Subtitles/CC', () => options('Subtitles/CC',
     [[-1, 'Off'], ...tracks.map((track, i) => [i, track.label])], tracks.findIndex(t => t.mode === 'showing'),

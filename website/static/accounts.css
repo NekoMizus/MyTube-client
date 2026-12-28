@@ -168,6 +168,8 @@ main>.profile strong {font-size:20px}
   .settings section {margin-top:22px}
   .settings .pill {padding:0 12px;height:38px;gap:6px}
   .row,.modes label {gap:12px}
+  .quality-setting {align-items:stretch;flex-direction:column}
+  .quality-setting select {width:100%}
   .row.title-row {gap:8px}
   .modes label {padding:14px}
   .modes small,.row p,.status {font-size:13px}

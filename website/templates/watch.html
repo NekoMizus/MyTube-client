@@ -16,7 +16,7 @@
     <canvas width="40" height="24" id="glow" aria-hidden="true"></canvas>
     <section id="player" aria-label="Video player" tabindex="0">
       <video id="video" playsinline preload="metadata" {% if video.poster %}poster="{{ video.poster }}"{% endif %}
-        {% if video.local %}src="{{ data.sources[0].url }}"{% endif %} aria-label="{{ video.title }}">
+        aria-label="{{ video.title }}">
         {% for track in data.tracks %}
         <track src="{{ track.url }}" kind="subtitles" srclang="{{ track.lang }}" label="{{ track.lang }}">
         {% endfor %}
